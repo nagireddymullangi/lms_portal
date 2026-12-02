@@ -1,0 +1,3 @@
+com\lms\enterprise\service\AuthServiceImplTest.class
+com\lms\enterprise\service\AssessmentServiceImplTest.class
+com\lms\enterprise\controller\AuthControllerIntegrationTest.class

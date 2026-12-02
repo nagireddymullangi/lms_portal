@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AuditLog.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">AI-Powered Enterprise LMS</a> &gt; <a href="index.source.html" class="el_package">com.lms.enterprise.entity</a> &gt; <span class="el_source">AuditLog.java</span></div><h1>AuditLog.java</h1><pre class="source lang-java linenums">package com.lms.enterprise.entity;
+
+import jakarta.persistence.*;
+import lombok.*;
+
+import java.time.LocalDateTime;
+
+@Entity
+@Table(name = &quot;audit_logs&quot;)
+<span class="pc bnc" id="L10" title="All 2 branches missed.">@Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder</span>
+public class AuditLog {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+<span class="nc" id="L15">    private Long id;</span>
+
+    @Column(name = &quot;organization_id&quot;)
+<span class="nc" id="L18">    private Long organizationId;</span>
+
+    @Column(name = &quot;user_id&quot;)
+<span class="nc" id="L21">    private Long userId;</span>
+
+    @Column(length = 180)
+<span class="nc" id="L24">    private String username;</span>
+
+    @Column(nullable = false, length = 120)
+<span class="nc" id="L27">    private String action;</span>
+
+    @Column(nullable = false, length = 100)
+<span class="nc" id="L30">    private String module;</span>
+
+    @Column(columnDefinition = &quot;TEXT&quot;)
+<span class="nc" id="L33">    private String details;</span>
+
+    @Column(name = &quot;ip_address&quot;, length = 64)
+<span class="nc" id="L36">    private String ipAddress;</span>
+
+    @Column(length = 255)
+<span class="nc" id="L39">    private String device;</span>
+
+    @Column(name = &quot;event_time&quot;, nullable = false)
+    @Builder.Default
+<span class="pc" id="L43">    private LocalDateTime eventTime = LocalDateTime.now();</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

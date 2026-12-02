@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PlacementController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">AI-Powered Enterprise LMS</a> &gt; <a href="index.source.html" class="el_package">com.lms.enterprise.controller</a> &gt; <span class="el_source">PlacementController.java</span></div><h1>PlacementController.java</h1><pre class="source lang-java linenums">package com.lms.enterprise.controller;
+
+import com.lms.enterprise.dto.ApiResponse;
+import com.lms.enterprise.dto.ModuleDtos.PlacementRequest;
+import com.lms.enterprise.dto.ModuleDtos.PlacementResponse;
+import com.lms.enterprise.dto.PagedResponse;
+import com.lms.enterprise.entity.Company;
+import com.lms.enterprise.entity.JobOpening;
+import com.lms.enterprise.entity.enums.LmsEnums.PlacementStatus;
+import com.lms.enterprise.service.PlacementService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping(&quot;/api/v1/placements&quot;)
+<span class="fc" id="L23">@RequiredArgsConstructor</span>
+@Tag(name = &quot;Placement Tracking&quot;, description = &quot;Employer database, job openings, interviews, and offers&quot;)
+public class PlacementController {
+
+    private final PlacementService placementService;
+
+    @GetMapping(&quot;/companies&quot;)
+    @Operation(summary = &quot;List partner companies&quot;)
+    public ResponseEntity&lt;ApiResponse&lt;PagedResponse&lt;Company&gt;&gt;&gt; companies(@PageableDefault(size = 20) Pageable pageable) {
+<span class="nc" id="L32">        return ResponseEntity.ok(ApiResponse.ok(placementService.listCompanies(pageable)));</span>
+    }
+
+    @GetMapping(&quot;/jobs&quot;)
+    @Operation(summary = &quot;List open job requisitions&quot;)
+    public ResponseEntity&lt;ApiResponse&lt;PagedResponse&lt;JobOpening&gt;&gt;&gt; jobs(@PageableDefault(size = 20) Pageable pageable) {
+<span class="nc" id="L38">        return ResponseEntity.ok(ApiResponse.ok(placementService.listJobOpenings(pageable)));</span>
+    }
+
+    @GetMapping
+    @Operation(summary = &quot;List candidate placements&quot;)
+    public ResponseEntity&lt;ApiResponse&lt;PagedResponse&lt;PlacementResponse&gt;&gt;&gt; list(@PageableDefault(size = 20) Pageable pageable) {
+<span class="nc" id="L44">        return ResponseEntity.ok(ApiResponse.ok(placementService.listPlacements(pageable)));</span>
+    }
+
+    @PostMapping
+    @PreAuthorize(&quot;hasAnyRole('SUPER_ADMIN', 'ORG_ADMIN', 'HR_MANAGER')&quot;)
+    @Operation(summary = &quot;Create a candidate placement record&quot;)
+    public ResponseEntity&lt;ApiResponse&lt;PlacementResponse&gt;&gt; create(@Valid @RequestBody PlacementRequest request) {
+<span class="nc" id="L51">        return ResponseEntity.ok(ApiResponse.ok(placementService.createPlacement(request), &quot;Placement created&quot;));</span>
+    }
+
+    @PatchMapping(&quot;/{id}/status&quot;)
+    @PreAuthorize(&quot;hasAnyRole('SUPER_ADMIN', 'ORG_ADMIN', 'HR_MANAGER')&quot;)
+    @Operation(summary = &quot;Update placement / offer status&quot;)
+    public ResponseEntity&lt;ApiResponse&lt;PlacementResponse&gt;&gt; updateStatus(
+            @PathVariable Long id,
+            @RequestParam PlacementStatus status,
+            @RequestParam(required = false) String offeredCtc) {
+<span class="nc" id="L61">        return ResponseEntity.ok(ApiResponse.ok(placementService.updatePlacementStatus(id, status, offeredCtc), &quot;Placement updated&quot;));</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>LmsMapper.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">AI-Powered Enterprise LMS</a> &gt; <a href="index.source.html" class="el_package">com.lms.enterprise.mapper</a> &gt; <span class="el_source">LmsMapper.java</span></div><h1>LmsMapper.java</h1><pre class="source lang-java linenums">package com.lms.enterprise.mapper;
+
+import com.lms.enterprise.dto.AssessmentDtos.*;
+import com.lms.enterprise.dto.CourseDtos.*;
+import com.lms.enterprise.dto.ModuleDtos.*;
+import com.lms.enterprise.dto.UserDtos.*;
+import com.lms.enterprise.entity.*;
+import org.springframework.stereotype.Component;
+
+import java.util.stream.Collectors;
+
+@Component
+<span class="fc" id="L13">public class LmsMapper {</span>
+
+    public UserResponse toUserResponse(User u) {
+<span class="nc" id="L16">        return UserResponse.builder()</span>
+<span class="nc" id="L17">                .id(u.getId())</span>
+<span class="nc" id="L18">                .organizationId(u.getOrganization().getId())</span>
+<span class="nc" id="L19">                .organizationName(u.getOrganization().getName())</span>
+<span class="nc bnc" id="L20" title="All 2 branches missed.">                .branchId(u.getBranch() != null ? u.getBranch().getId() : null)</span>
+<span class="nc" id="L21">                .employeeCode(u.getEmployeeCode())</span>
+<span class="nc" id="L22">                .studentCode(u.getStudentCode())</span>
+<span class="nc" id="L23">                .firstName(u.getFirstName())</span>
+<span class="nc" id="L24">                .lastName(u.getLastName())</span>
+<span class="nc" id="L25">                .email(u.getEmail())</span>
+<span class="nc" id="L26">                .mobile(u.getMobile())</span>
+<span class="nc" id="L27">                .dob(u.getDob())</span>
+<span class="nc" id="L28">                .gender(u.getGender())</span>
+<span class="nc" id="L29">                .department(u.getDepartment())</span>
+<span class="nc" id="L30">                .designation(u.getDesignation())</span>
+<span class="nc" id="L31">                .joiningDate(u.getJoiningDate())</span>
+<span class="nc" id="L32">                .status(u.getStatus())</span>
+<span class="nc" id="L33">                .profilePhoto(u.getProfilePhoto())</span>
+<span class="nc" id="L34">                .roles(u.getRoles().stream().map(Role::getName).collect(Collectors.toSet()))</span>
+<span class="nc" id="L35">                .build();</span>
+    }
+
+    public CourseResponse toCourseResponse(Course c) {
+<span class="nc" id="L39">        return CourseResponse.builder()</span>
+<span class="nc" id="L40">                .id(c.getId())</span>
+<span class="nc" id="L41">                .organizationId(c.getOrganization().getId())</span>
+<span class="nc" id="L42">                .courseCode(c.getCourseCode())</span>
+<span class="nc" id="L43">                .courseName(c.getCourseName())</span>
+<span class="nc" id="L44">                .description(c.getDescription())</span>
+<span class="nc" id="L45">                .durationHours(c.getDurationHours())</span>
+<span class="nc" id="L46">                .level(c.getLevel())</span>
+<span class="nc" id="L47">                .language(c.getLanguage())</span>
+<span class="nc" id="L48">                .tags(c.getTags())</span>
+<span class="nc" id="L49">                .price(c.getPrice())</span>
+<span class="nc" id="L50">                .thumbnail(c.getThumbnail())</span>
+<span class="nc" id="L51">                .status(c.getStatus())</span>
+<span class="nc" id="L52">                .passPercentage(c.getPassPercentage())</span>
+<span class="nc bnc" id="L53" title="All 2 branches missed.">                .categoryName(c.getCategory() != null ? c.getCategory().getName() : null)</span>
+<span class="nc bnc" id="L54" title="All 2 branches missed.">                .trainerName(c.getTrainer() != null ? c.getTrainer().getFirstName() + &quot; &quot; + c.getTrainer().getLastName() : null)</span>
+<span class="nc" id="L55">                .build();</span>
+    }
+
+    public EnrollmentResponse toEnrollmentResponse(CourseEnrollment e) {
+<span class="nc" id="L59">        return EnrollmentResponse.builder()</span>
+<span class="nc" id="L60">                .id(e.getId())</span>
+<span class="nc" id="L61">                .courseId(e.getCourse().getId())</span>
+<span class="nc" id="L62">                .courseCode(e.getCourse().getCourseCode())</span>
+<span class="nc" id="L63">                .courseName(e.getCourse().getCourseName())</span>
+<span class="nc" id="L64">                .learnerId(e.getLearner().getId())</span>
+<span class="nc" id="L65">                .learnerName(e.getLearner().getFirstName() + &quot; &quot; + e.getLearner().getLastName())</span>
+<span class="nc" id="L66">                .status(e.getStatus())</span>
+<span class="nc" id="L67">                .completionPercentage(e.getCompletionPercentage())</span>
+<span class="nc" id="L68">                .enrolledAt(e.getEnrolledAt())</span>
+<span class="nc" id="L69">                .completedAt(e.getCompletedAt())</span>
+<span class="nc" id="L70">                .build();</span>
+    }
+
+    public ContentResponse toContentResponse(CourseContent c) {
+<span class="nc" id="L74">        return ContentResponse.builder()</span>
+<span class="nc" id="L75">                .id(c.getId())</span>
+<span class="nc" id="L76">                .courseId(c.getCourse().getId())</span>
+<span class="nc" id="L77">                .title(c.getTitle())</span>
+<span class="nc" id="L78">                .description(c.getDescription())</span>
+<span class="nc" id="L79">                .contentType(c.getContentType())</span>
+<span class="nc" id="L80">                .storageProvider(c.getStorageProvider())</span>
+<span class="nc" id="L81">                .fileUrl(c.getFileUrl())</span>
+<span class="nc" id="L82">                .fileSizeBytes(c.getFileSizeBytes())</span>
+<span class="nc" id="L83">                .durationMinutes(c.getDurationMinutes())</span>
+<span class="nc" id="L84">                .version(c.getVersion())</span>
+<span class="nc" id="L85">                .approvalStatus(c.getApprovalStatus())</span>
+<span class="nc" id="L86">                .tags(c.getTags())</span>
+<span class="nc" id="L87">                .build();</span>
+    }
+
+    public AssessmentResponse toAssessmentResponse(Assessment a) {
+<span class="nc" id="L91">        return AssessmentResponse.builder()</span>
+<span class="nc" id="L92">                .id(a.getId())</span>
+<span class="nc" id="L93">                .courseId(a.getCourse().getId())</span>
+<span class="nc" id="L94">                .courseName(a.getCourse().getCourseName())</span>
+<span class="nc" id="L95">                .title(a.getTitle())</span>
+<span class="nc" id="L96">                .description(a.getDescription())</span>
+<span class="nc" id="L97">                .assessmentType(a.getAssessmentType())</span>
+<span class="nc" id="L98">                .durationMinutes(a.getDurationMinutes())</span>
+<span class="nc" id="L99">                .totalMarks(a.getTotalMarks())</span>
+<span class="nc" id="L100">                .passingMarks(a.getPassingMarks())</span>
+<span class="nc" id="L101">                .randomizeQuestions(a.isRandomizeQuestions())</span>
+<span class="nc" id="L102">                .negativeMarking(a.isNegativeMarking())</span>
+<span class="nc" id="L103">                .status(a.getStatus())</span>
+<span class="nc" id="L104">                .dueDate(a.getDueDate())</span>
+<span class="nc bnc" id="L105" title="All 2 branches missed.">                .questionCount(a.getQuestions() != null ? a.getQuestions().size() : 0)</span>
+<span class="nc" id="L106">                .build();</span>
+    }
+
+    public SubmissionResponse toSubmissionResponse(Submission s) {
+<span class="fc" id="L110">        return SubmissionResponse.builder()</span>
+<span class="fc" id="L111">                .id(s.getId())</span>
+<span class="fc" id="L112">                .assessmentId(s.getAssessment().getId())</span>
+<span class="fc" id="L113">                .assessmentTitle(s.getAssessment().getTitle())</span>
+<span class="fc" id="L114">                .learnerId(s.getLearner().getId())</span>
+<span class="fc" id="L115">                .learnerName(s.getLearner().getFirstName() + &quot; &quot; + s.getLearner().getLastName())</span>
+<span class="fc" id="L116">                .obtainedMarks(s.getObtainedMarks())</span>
+<span class="fc" id="L117">                .percentage(s.getPercentage())</span>
+<span class="fc" id="L118">                .evaluationStatus(s.getEvaluationStatus())</span>
+<span class="fc" id="L119">                .passed(s.isPassed())</span>
+<span class="fc" id="L120">                .feedback(s.getFeedback())</span>
+<span class="fc" id="L121">                .submittedAt(s.getSubmittedAt())</span>
+<span class="fc" id="L122">                .build();</span>
+    }
+
+    public CertificateResponse toCertificateResponse(Certificate c) {
+<span class="nc" id="L126">        return CertificateResponse.builder()</span>
+<span class="nc" id="L127">                .id(c.getId())</span>
+<span class="nc" id="L128">                .certificateNumber(c.getCertificateNumber())</span>
+<span class="nc" id="L129">                .learnerName(c.getLearner().getFirstName() + &quot; &quot; + c.getLearner().getLastName())</span>
+<span class="nc" id="L130">                .courseName(c.getCourse().getCourseName())</span>
+<span class="nc" id="L131">                .organizationName(c.getOrganization().getName())</span>
+<span class="nc" id="L132">                .issueDate(c.getIssueDate())</span>
+<span class="nc" id="L133">                .expiryDate(c.getExpiryDate())</span>
+<span class="nc" id="L134">                .verificationUrl(c.getVerificationUrl())</span>
+<span class="nc" id="L135">                .qrCodeBase64(c.getQrCodeBase64())</span>
+<span class="nc" id="L136">                .status(c.getStatus())</span>
+<span class="nc" id="L137">                .build();</span>
+    }
+
+    public PlacementResponse toPlacementResponse(CandidatePlacement p) {
+<span class="nc" id="L141">        return PlacementResponse.builder()</span>
+<span class="nc" id="L142">                .id(p.getId())</span>
+<span class="nc" id="L143">                .candidateId(p.getCandidate().getId())</span>
+<span class="nc" id="L144">                .candidateName(p.getCandidate().getFirstName() + &quot; &quot; + p.getCandidate().getLastName())</span>
+<span class="nc" id="L145">                .jobTitle(p.getJobOpening().getTitle())</span>
+<span class="nc" id="L146">                .companyName(p.getJobOpening().getCompany().getName())</span>
+<span class="nc" id="L147">                .placementStatus(p.getPlacementStatus())</span>
+<span class="nc" id="L148">                .offeredCtc(p.getOfferedCtc())</span>
+<span class="nc" id="L149">                .offerDate(p.getOfferDate())</span>
+<span class="nc" id="L150">                .joiningDate(p.getJoiningDate())</span>
+<span class="nc" id="L151">                .build();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

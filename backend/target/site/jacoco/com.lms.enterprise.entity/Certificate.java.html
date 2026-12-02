@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Certificate.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">AI-Powered Enterprise LMS</a> &gt; <a href="index.source.html" class="el_package">com.lms.enterprise.entity</a> &gt; <span class="el_source">Certificate.java</span></div><h1>Certificate.java</h1><pre class="source lang-java linenums">package com.lms.enterprise.entity;
+
+import com.lms.enterprise.entity.enums.LmsEnums.CertificateStatus;
+import jakarta.persistence.*;
+import lombok.*;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+
+@Entity
+@Table(name = &quot;certificates&quot;)
+<span class="pc bnc" id="L12" title="All 4 branches missed.">@Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder</span>
+public class Certificate {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+<span class="nc" id="L17">    private Long id;</span>
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = &quot;organization_id&quot;, nullable = false)
+<span class="nc" id="L21">    private Organization organization;</span>
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = &quot;learner_id&quot;, nullable = false)
+<span class="nc" id="L25">    private User learner;</span>
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = &quot;course_id&quot;, nullable = false)
+<span class="nc" id="L29">    private Course course;</span>
+
+    @Column(name = &quot;certificate_number&quot;, nullable = false, unique = true, length = 80)
+<span class="nc" id="L32">    private String certificateNumber;</span>
+
+    @Column(name = &quot;qr_code_base64&quot;, columnDefinition = &quot;TEXT&quot;)
+<span class="nc" id="L35">    private String qrCodeBase64;</span>
+
+    @Column(name = &quot;issue_date&quot;, nullable = false)
+<span class="nc" id="L38">    private LocalDate issueDate;</span>
+
+    @Column(name = &quot;expiry_date&quot;)
+<span class="nc" id="L41">    private LocalDate expiryDate;</span>
+
+    @Column(name = &quot;verification_url&quot;, nullable = false, length = 500)
+<span class="nc" id="L44">    private String verificationUrl;</span>
+
+    @Column(name = &quot;pdf_url&quot;, length = 500)
+<span class="nc" id="L47">    private String pdfUrl;</span>
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    @Builder.Default
+<span class="nc" id="L52">    private CertificateStatus status = CertificateStatus.ACTIVE;</span>
+
+    @Column(name = &quot;created_at&quot;, nullable = false)
+    @Builder.Default
+<span class="pc" id="L56">    private LocalDateTime createdAt = LocalDateTime.now();</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

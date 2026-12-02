@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>UserDtos.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">AI-Powered Enterprise LMS</a> &gt; <a href="index.source.html" class="el_package">com.lms.enterprise.dto</a> &gt; <span class="el_source">UserDtos.java</span></div><h1>UserDtos.java</h1><pre class="source lang-java linenums">package com.lms.enterprise.dto;
+
+import com.lms.enterprise.entity.enums.LmsEnums.Gender;
+import com.lms.enterprise.entity.enums.LmsEnums.UserStatus;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import lombok.Builder;
+import lombok.Data;
+
+import java.time.LocalDate;
+import java.util.Set;
+
+public final class UserDtos {
+    private UserDtos() {}
+
+<span class="nc bnc" id="L16" title="All 134 branches missed.">    @Data</span>
+    public static class UserRequest {
+<span class="nc" id="L18">        @NotBlank private String firstName;</span>
+<span class="nc" id="L19">        @NotBlank private String lastName;</span>
+<span class="nc" id="L20">        @NotBlank @Email private String email;</span>
+<span class="nc" id="L21">        private String password;</span>
+<span class="nc" id="L22">        private String employeeCode;</span>
+<span class="nc" id="L23">        private String studentCode;</span>
+<span class="nc" id="L24">        private String mobile;</span>
+<span class="nc" id="L25">        private LocalDate dob;</span>
+<span class="nc" id="L26">        private Gender gender;</span>
+<span class="nc" id="L27">        private String department;</span>
+<span class="nc" id="L28">        private String designation;</span>
+<span class="nc" id="L29">        private LocalDate joiningDate;</span>
+<span class="nc" id="L30">        private String profilePhoto;</span>
+<span class="nc" id="L31">        private Long organizationId;</span>
+<span class="nc" id="L32">        private Long branchId;</span>
+<span class="nc" id="L33">        private Set&lt;String&gt; roles;</span>
+    }
+
+<span class="nc bnc" id="L36" title="All 150 branches missed.">    @Data</span>
+<span class="nc" id="L37">    @Builder</span>
+    public static class UserResponse {
+<span class="nc" id="L39">        private Long id;</span>
+<span class="nc" id="L40">        private Long organizationId;</span>
+<span class="nc" id="L41">        private String organizationName;</span>
+<span class="nc" id="L42">        private Long branchId;</span>
+<span class="nc" id="L43">        private String employeeCode;</span>
+<span class="nc" id="L44">        private String studentCode;</span>
+<span class="nc" id="L45">        private String firstName;</span>
+<span class="nc" id="L46">        private String lastName;</span>
+<span class="nc" id="L47">        private String email;</span>
+<span class="nc" id="L48">        private String mobile;</span>
+<span class="nc" id="L49">        private LocalDate dob;</span>
+<span class="nc" id="L50">        private Gender gender;</span>
+<span class="nc" id="L51">        private String department;</span>
+<span class="nc" id="L52">        private String designation;</span>
+<span class="nc" id="L53">        private LocalDate joiningDate;</span>
+<span class="nc" id="L54">        private UserStatus status;</span>
+<span class="nc" id="L55">        private String profilePhoto;</span>
+<span class="nc" id="L56">        private Set&lt;String&gt; roles;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

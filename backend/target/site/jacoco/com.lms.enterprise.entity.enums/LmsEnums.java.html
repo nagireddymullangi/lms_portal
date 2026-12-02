@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>LmsEnums.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">AI-Powered Enterprise LMS</a> &gt; <a href="index.source.html" class="el_package">com.lms.enterprise.entity.enums</a> &gt; <span class="el_source">LmsEnums.java</span></div><h1>LmsEnums.java</h1><pre class="source lang-java linenums">package com.lms.enterprise.entity.enums;
+
+public final class LmsEnums {
+    private LmsEnums() {}
+
+<span class="nc" id="L6">    public enum RoleName { SUPER_ADMIN, ORG_ADMIN, TRAINER, LEARNER, HR_MANAGER }</span>
+<span class="fc" id="L7">    public enum OrgType { ENTERPRISE, COLLEGE, INSTITUTE, HR_ORG }</span>
+<span class="fc" id="L8">    public enum SubscriptionPlan { FREE, STARTER, PRO, ENTERPRISE }</span>
+<span class="fc" id="L9">    public enum SubscriptionStatus { ACTIVE, TRIAL, SUSPENDED, EXPIRED }</span>
+<span class="fc" id="L10">    public enum RecordStatus { ACTIVE, INACTIVE }</span>
+<span class="fc" id="L11">    public enum UserStatus { ACTIVE, INACTIVE, SUSPENDED, PENDING }</span>
+<span class="fc" id="L12">    public enum Gender { MALE, FEMALE, OTHER, PREFER_NOT_TO_SAY }</span>
+<span class="fc" id="L13">    public enum CourseLevel { BEGINNER, INTERMEDIATE, ADVANCED, EXPERT }</span>
+<span class="fc" id="L14">    public enum CourseStatus { DRAFT, PUBLISHED, ARCHIVED }</span>
+<span class="fc" id="L15">    public enum BatchStatus { UPCOMING, ONGOING, COMPLETED, CANCELLED }</span>
+<span class="fc" id="L16">    public enum EnrollmentStatus { ENROLLED, IN_PROGRESS, COMPLETED, DROPPED }</span>
+<span class="fc" id="L17">    public enum ContentType { VIDEO, PDF, PPT, DOCUMENT, URL, SCORM }</span>
+<span class="fc" id="L18">    public enum StorageProvider { LOCAL, AWS_S3, AZURE_BLOB, EXTERNAL_URL }</span>
+<span class="fc" id="L19">    public enum ApprovalStatus { PENDING, APPROVED, REJECTED }</span>
+<span class="fc" id="L20">    public enum SessionPlatform { ZOOM, MS_TEAMS, CUSTOM }</span>
+<span class="fc" id="L21">    public enum SessionStatus { SCHEDULED, LIVE, COMPLETED, CANCELLED }</span>
+<span class="fc" id="L22">    public enum AssessmentType { OBJECTIVE, SUBJECTIVE, CODING, ASSIGNMENT }</span>
+<span class="fc" id="L23">    public enum QuestionType { MCQ, TRUE_FALSE, FILL_BLANK, DESCRIPTIVE, CODING }</span>
+<span class="fc" id="L24">    public enum AssessmentStatus { DRAFT, PUBLISHED, CLOSED }</span>
+<span class="fc" id="L25">    public enum EvaluationStatus { AUTO_GRADED, PENDING_EVALUATION, EVALUATED }</span>
+<span class="fc" id="L26">    public enum CertificateStatus { ACTIVE, EXPIRED, REVOKED }</span>
+<span class="fc" id="L27">    public enum JobStatus { OPEN, CLOSED, ON_HOLD }</span>
+<span class="fc" id="L28">    public enum PlacementStatus { APPLIED, SHORTLISTED, INTERVIEWING, OFFERED, ACCEPTED, REJECTED, JOINED }</span>
+<span class="fc" id="L29">    public enum InterviewResult { PENDING, PASSED, FAILED }</span>
+<span class="fc" id="L30">    public enum NotificationChannel { IN_APP, EMAIL, SMS, PUSH }</span>
+<span class="fc" id="L31">    public enum NotificationEventType { ENROLLMENT, COURSE_COMPLETION, ASSESSMENT_DUE, CERTIFICATE_ISSUED, SYSTEM }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

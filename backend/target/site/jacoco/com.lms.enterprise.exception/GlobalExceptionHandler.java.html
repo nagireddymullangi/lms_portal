@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GlobalExceptionHandler.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">AI-Powered Enterprise LMS</a> &gt; <a href="index.source.html" class="el_package">com.lms.enterprise.exception</a> &gt; <span class="el_source">GlobalExceptionHandler.java</span></div><h1>GlobalExceptionHandler.java</h1><pre class="source lang-java linenums">package com.lms.enterprise.exception;
+
+import com.lms.enterprise.dto.ApiResponse;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.validation.FieldError;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+import java.util.HashMap;
+import java.util.Map;
+
+<span class="fc" id="L17">@Slf4j</span>
+@RestControllerAdvice
+<span class="fc" id="L19">public class GlobalExceptionHandler {</span>
+
+    @ExceptionHandler(ResourceNotFoundException.class)
+    public ResponseEntity&lt;ApiResponse&lt;Void&gt;&gt; handleNotFound(ResourceNotFoundException ex) {
+<span class="nc" id="L23">        return ResponseEntity.status(HttpStatus.NOT_FOUND)</span>
+<span class="nc" id="L24">                .body(ApiResponse.error(ex.getMessage(), null));</span>
+    }
+
+    @ExceptionHandler(BadRequestException.class)
+    public ResponseEntity&lt;ApiResponse&lt;Void&gt;&gt; handleBadRequest(BadRequestException ex) {
+<span class="nc" id="L29">        return ResponseEntity.status(HttpStatus.BAD_REQUEST)</span>
+<span class="nc" id="L30">                .body(ApiResponse.error(ex.getMessage(), null));</span>
+    }
+
+    @ExceptionHandler(DuplicateResourceException.class)
+    public ResponseEntity&lt;ApiResponse&lt;Void&gt;&gt; handleDuplicate(DuplicateResourceException ex) {
+<span class="nc" id="L35">        return ResponseEntity.status(HttpStatus.CONFLICT)</span>
+<span class="nc" id="L36">                .body(ApiResponse.error(ex.getMessage(), null));</span>
+    }
+
+    @ExceptionHandler({UnauthorizedException.class, BadCredentialsException.class})
+    public ResponseEntity&lt;ApiResponse&lt;Void&gt;&gt; handleUnauthorized(RuntimeException ex) {
+<span class="nc" id="L41">        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)</span>
+<span class="nc" id="L42">                .body(ApiResponse.error(ex.getMessage(), null));</span>
+    }
+
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity&lt;ApiResponse&lt;Void&gt;&gt; handleAccessDenied(AccessDeniedException ex) {
+<span class="nc" id="L47">        return ResponseEntity.status(HttpStatus.FORBIDDEN)</span>
+<span class="nc" id="L48">                .body(ApiResponse.error(&quot;Access denied: insufficient permissions&quot;, null));</span>
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity&lt;ApiResponse&lt;Void&gt;&gt; handleValidation(MethodArgumentNotValidException ex) {
+<span class="fc" id="L53">        Map&lt;String, String&gt; fieldErrors = new HashMap&lt;&gt;();</span>
+<span class="fc bfc" id="L54" title="All 2 branches covered.">        for (FieldError err : ex.getBindingResult().getFieldErrors()) {</span>
+<span class="fc" id="L55">            fieldErrors.put(err.getField(), err.getDefaultMessage());</span>
+<span class="fc" id="L56">        }</span>
+<span class="fc" id="L57">        return ResponseEntity.status(HttpStatus.BAD_REQUEST)</span>
+<span class="fc" id="L58">                .body(ApiResponse.error(&quot;Validation failed&quot;, fieldErrors));</span>
+    }
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity&lt;ApiResponse&lt;Void&gt;&gt; handleGeneric(Exception ex) {
+<span class="nc" id="L63">        log.error(&quot;Unhandled exception&quot;, ex);</span>
+<span class="nc" id="L64">        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)</span>
+<span class="nc" id="L65">                .body(ApiResponse.error(&quot;An unexpected error occurred&quot;, ex.getMessage()));</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

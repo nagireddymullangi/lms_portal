@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CourseContent.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">AI-Powered Enterprise LMS</a> &gt; <a href="index.source.html" class="el_package">com.lms.enterprise.entity</a> &gt; <span class="el_source">CourseContent.java</span></div><h1>CourseContent.java</h1><pre class="source lang-java linenums">package com.lms.enterprise.entity;
+
+import com.lms.enterprise.entity.enums.LmsEnums.*;
+import jakarta.persistence.*;
+import lombok.*;
+
+@Entity
+@Table(name = &quot;course_contents&quot;)
+<span class="pc bnc" id="L9" title="All 12 branches missed.">@Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder</span>
+public class CourseContent extends BaseEntity {
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = &quot;organization_id&quot;, nullable = false)
+<span class="nc" id="L14">    private Organization organization;</span>
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = &quot;course_id&quot;, nullable = false)
+<span class="nc" id="L18">    private Course course;</span>
+
+    @Column(nullable = false, length = 250)
+<span class="nc" id="L21">    private String title;</span>
+
+    @Column(columnDefinition = &quot;TEXT&quot;)
+<span class="nc" id="L24">    private String description;</span>
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = &quot;content_type&quot;, nullable = false)
+<span class="nc" id="L28">    private ContentType contentType;</span>
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = &quot;storage_provider&quot;, nullable = false)
+    @Builder.Default
+<span class="nc" id="L33">    private StorageProvider storageProvider = StorageProvider.LOCAL;</span>
+
+    @Column(name = &quot;file_url&quot;, nullable = false, length = 1000)
+<span class="nc" id="L36">    private String fileUrl;</span>
+
+    @Column(name = &quot;file_size_bytes&quot;)
+    @Builder.Default
+<span class="pc" id="L40">    private Long fileSizeBytes = 0L;</span>
+
+    @Column(name = &quot;duration_minutes&quot;)
+    @Builder.Default
+<span class="pc" id="L44">    private Integer durationMinutes = 0;</span>
+
+    @Column(nullable = false)
+    @Builder.Default
+<span class="pc" id="L48">    private Integer version = 1;</span>
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = &quot;approval_status&quot;, nullable = false)
+    @Builder.Default
+<span class="nc" id="L53">    private ApprovalStatus approvalStatus = ApprovalStatus.APPROVED;</span>
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = &quot;approved_by&quot;)
+<span class="nc" id="L57">    private User approvedBy;</span>
+
+    @Column(length = 500)
+<span class="nc" id="L60">    private String tags;</span>
+
+    @Column(name = &quot;sequence_order&quot;, nullable = false)
+    @Builder.Default
+<span class="pc" id="L64">    private Integer sequenceOrder = 1;</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

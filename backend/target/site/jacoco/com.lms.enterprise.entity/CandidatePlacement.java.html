@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CandidatePlacement.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">AI-Powered Enterprise LMS</a> &gt; <a href="index.source.html" class="el_package">com.lms.enterprise.entity</a> &gt; <span class="el_source">CandidatePlacement.java</span></div><h1>CandidatePlacement.java</h1><pre class="source lang-java linenums">package com.lms.enterprise.entity;
+
+import com.lms.enterprise.entity.enums.LmsEnums.PlacementStatus;
+import jakarta.persistence.*;
+import lombok.*;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+
+@Entity
+@Table(name = &quot;placements&quot;)
+<span class="pc bnc" id="L14" title="All 6 branches missed.">@Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder</span>
+public class CandidatePlacement {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+<span class="nc" id="L19">    private Long id;</span>
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = &quot;organization_id&quot;, nullable = false)
+<span class="nc" id="L23">    private Organization organization;</span>
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = &quot;candidate_id&quot;, nullable = false)
+<span class="nc" id="L27">    private User candidate;</span>
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = &quot;job_opening_id&quot;, nullable = false)
+<span class="nc" id="L31">    private JobOpening jobOpening;</span>
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = &quot;placement_status&quot;, nullable = false)
+    @Builder.Default
+<span class="nc" id="L36">    private PlacementStatus placementStatus = PlacementStatus.APPLIED;</span>
+
+    @Column(name = &quot;offered_ctc&quot;, length = 100)
+<span class="nc" id="L39">    private String offeredCtc;</span>
+
+    @Column(name = &quot;offer_date&quot;)
+<span class="nc" id="L42">    private LocalDate offerDate;</span>
+
+    @Column(name = &quot;joining_date&quot;)
+<span class="nc" id="L45">    private LocalDate joiningDate;</span>
+
+    @Column(columnDefinition = &quot;TEXT&quot;)
+<span class="nc" id="L48">    private String remarks;</span>
+
+    @Column(name = &quot;created_at&quot;, nullable = false)
+    @Builder.Default
+<span class="pc" id="L52">    private LocalDateTime createdAt = LocalDateTime.now();</span>
+
+    @OneToMany(mappedBy = &quot;placement&quot;, cascade = CascadeType.ALL, orphanRemoval = true)
+    @Builder.Default
+<span class="nc" id="L56">    private List&lt;InterviewRound&gt; interviewRounds = new ArrayList&lt;&gt;();</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

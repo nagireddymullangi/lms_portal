@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AnalyticsController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">AI-Powered Enterprise LMS</a> &gt; <a href="index.source.html" class="el_package">com.lms.enterprise.controller</a> &gt; <span class="el_source">AnalyticsController.java</span></div><h1>AnalyticsController.java</h1><pre class="source lang-java linenums">package com.lms.enterprise.controller;
+
+import com.lms.enterprise.dto.ApiResponse;
+import com.lms.enterprise.dto.ModuleDtos.DashboardAnalyticsResponse;
+import com.lms.enterprise.service.AnalyticsService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping(&quot;/api/v1/analytics&quot;)
+<span class="fc" id="L16">@RequiredArgsConstructor</span>
+@Tag(name = &quot;Analytics &amp; Reports&quot;, description = &quot;Dashboard KPIs, department progress, and CSV report exports&quot;)
+public class AnalyticsController {
+
+    private final AnalyticsService analyticsService;
+
+    @GetMapping(&quot;/dashboard&quot;)
+    @Operation(summary = &quot;Get executive dashboard metrics and chart series&quot;)
+    public ResponseEntity&lt;ApiResponse&lt;DashboardAnalyticsResponse&gt;&gt; dashboard(
+            @RequestParam(required = false) Long organizationId) {
+<span class="nc" id="L26">        return ResponseEntity.ok(ApiResponse.ok(analyticsService.getDashboardAnalytics(organizationId)));</span>
+    }
+
+    @GetMapping(&quot;/export/course-completion&quot;)
+    @Operation(summary = &quot;Export course completion report as CSV&quot;)
+    public ResponseEntity&lt;String&gt; exportCompletionCsv(@RequestParam(required = false) Long organizationId) {
+<span class="nc" id="L32">        String csv = analyticsService.exportCourseCompletionCsv(organizationId);</span>
+<span class="nc" id="L33">        return ResponseEntity.ok()</span>
+<span class="nc" id="L34">                .header(HttpHeaders.CONTENT_DISPOSITION, &quot;attachment; filename=course_completion_report.csv&quot;)</span>
+<span class="nc" id="L35">                .contentType(MediaType.parseMediaType(&quot;text/csv&quot;))</span>
+<span class="nc" id="L36">                .body(csv);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

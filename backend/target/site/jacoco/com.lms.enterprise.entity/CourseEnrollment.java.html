@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CourseEnrollment.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">AI-Powered Enterprise LMS</a> &gt; <a href="index.source.html" class="el_package">com.lms.enterprise.entity</a> &gt; <span class="el_source">CourseEnrollment.java</span></div><h1>CourseEnrollment.java</h1><pre class="source lang-java linenums">package com.lms.enterprise.entity;
+
+import com.lms.enterprise.entity.enums.LmsEnums.EnrollmentStatus;
+import jakarta.persistence.*;
+import lombok.*;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+
+@Entity
+@Table(name = &quot;course_enrollments&quot;)
+<span class="pc bnc" id="L12" title="All 6 branches missed.">@Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder</span>
+public class CourseEnrollment {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+<span class="nc" id="L17">    private Long id;</span>
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = &quot;organization_id&quot;, nullable = false)
+<span class="nc" id="L21">    private Organization organization;</span>
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = &quot;course_id&quot;, nullable = false)
+<span class="nc" id="L25">    private Course course;</span>
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = &quot;batch_id&quot;)
+<span class="nc" id="L29">    private CourseBatch batch;</span>
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = &quot;learner_id&quot;, nullable = false)
+<span class="nc" id="L33">    private User learner;</span>
+
+    @Column(name = &quot;enrolled_at&quot;, nullable = false)
+    @Builder.Default
+<span class="pc" id="L37">    private LocalDateTime enrolledAt = LocalDateTime.now();</span>
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    @Builder.Default
+<span class="nc" id="L42">    private EnrollmentStatus status = EnrollmentStatus.ENROLLED;</span>
+
+    @Column(name = &quot;completion_percentage&quot;, nullable = false, precision = 5, scale = 2)
+    @Builder.Default
+<span class="nc" id="L46">    private BigDecimal completionPercentage = BigDecimal.ZERO;</span>
+
+    @Column(name = &quot;completed_at&quot;)
+<span class="nc" id="L49">    private LocalDateTime completedAt;</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

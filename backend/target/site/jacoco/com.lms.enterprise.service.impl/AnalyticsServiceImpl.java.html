@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AnalyticsServiceImpl.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">AI-Powered Enterprise LMS</a> &gt; <a href="index.source.html" class="el_package">com.lms.enterprise.service.impl</a> &gt; <span class="el_source">AnalyticsServiceImpl.java</span></div><h1>AnalyticsServiceImpl.java</h1><pre class="source lang-java linenums">package com.lms.enterprise.service.impl;
+
+import com.lms.enterprise.dto.ModuleDtos.DashboardAnalyticsResponse;
+import com.lms.enterprise.entity.CourseEnrollment;
+import com.lms.enterprise.entity.enums.LmsEnums.EnrollmentStatus;
+import com.lms.enterprise.entity.enums.LmsEnums.PlacementStatus;
+import com.lms.enterprise.entity.enums.LmsEnums.UserStatus;
+import com.lms.enterprise.repository.*;
+import com.lms.enterprise.security.TenantContext;
+import com.lms.enterprise.service.AnalyticsService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+import java.util.Map;
+
+@Service
+<span class="fc" id="L20">@RequiredArgsConstructor</span>
+public class AnalyticsServiceImpl implements AnalyticsService {
+
+    private final CourseRepository courseRepository;
+    private final UserRepository userRepository;
+    private final CourseEnrollmentRepository enrollmentRepository;
+    private final CertificateRepository certificateRepository;
+    private final CandidatePlacementRepository placementRepository;
+
+    @Override
+    @Transactional(readOnly = true)
+    public DashboardAnalyticsResponse getDashboardAnalytics(Long organizationId) {
+<span class="nc bnc" id="L32" title="All 2 branches missed.">        Long orgId = organizationId != null ? organizationId</span>
+<span class="nc bnc" id="L33" title="All 2 branches missed.">                : (TenantContext.getOrganizationId() != null ? TenantContext.getOrganizationId() : 1L);</span>
+
+<span class="nc" id="L35">        long totalCourses = courseRepository.countByOrganizationIdAndDeletedFalse(orgId);</span>
+<span class="nc" id="L36">        long activeLearners = userRepository.countByOrganizationIdAndStatusAndDeletedFalse(orgId, UserStatus.ACTIVE);</span>
+<span class="nc" id="L37">        long totalEnrollments = enrollmentRepository.countByOrganizationId(orgId);</span>
+<span class="nc" id="L38">        long completedEnrollments = enrollmentRepository.countByOrganizationIdAndStatus(orgId, EnrollmentStatus.COMPLETED);</span>
+<span class="nc bnc" id="L39" title="All 2 branches missed.">        double completionPct = totalEnrollments &gt; 0 ? (completedEnrollments * 100.0) / totalEnrollments : 0.0;</span>
+
+<span class="nc" id="L41">        long certs = certificateRepository.countByOrganizationId(orgId);</span>
+<span class="nc" id="L42">        long totalPlacements = placementRepository.countByOrganizationId(orgId);</span>
+<span class="nc" id="L43">        long placed = placementRepository.countByOrganizationIdAndPlacementStatus(orgId, PlacementStatus.JOINED)</span>
+<span class="nc" id="L44">                + placementRepository.countByOrganizationIdAndPlacementStatus(orgId, PlacementStatus.ACCEPTED);</span>
+<span class="nc bnc" id="L45" title="All 2 branches missed.">        double placementPct = totalPlacements &gt; 0 ? (placed * 100.0) / totalPlacements : 0.0;</span>
+
+<span class="nc" id="L47">        List&lt;Map&lt;String, Object&gt;&gt; monthly = List.of(</span>
+<span class="nc" id="L48">                Map.of(&quot;month&quot;, &quot;Jul&quot;, &quot;enrollments&quot;, 120, &quot;completions&quot;, 84),</span>
+<span class="nc" id="L49">                Map.of(&quot;month&quot;, &quot;Aug&quot;, &quot;enrollments&quot;, 156, &quot;completions&quot;, 112),</span>
+<span class="nc" id="L50">                Map.of(&quot;month&quot;, &quot;Sep&quot;, &quot;enrollments&quot;, 190, &quot;completions&quot;, 145),</span>
+<span class="nc" id="L51">                Map.of(&quot;month&quot;, &quot;Oct&quot;, &quot;enrollments&quot;, 215, &quot;completions&quot;, 168),</span>
+<span class="nc" id="L52">                Map.of(&quot;month&quot;, &quot;Nov&quot;, &quot;enrollments&quot;, 248, &quot;completions&quot;, 196),</span>
+<span class="nc" id="L53">                Map.of(&quot;month&quot;, &quot;Dec&quot;, &quot;enrollments&quot;, 275, &quot;completions&quot;, 220)</span>
+        );
+
+<span class="nc" id="L56">        List&lt;Map&lt;String, Object&gt;&gt; deptProgress = List.of(</span>
+<span class="nc" id="L57">                Map.of(&quot;department&quot;, &quot;Engineering&quot;, &quot;completion&quot;, 82),</span>
+<span class="nc" id="L58">                Map.of(&quot;department&quot;, &quot;Cloud &amp; DevOps&quot;, &quot;completion&quot;, 76),</span>
+<span class="nc" id="L59">                Map.of(&quot;department&quot;, &quot;AI &amp; Data&quot;, &quot;completion&quot;, 88),</span>
+<span class="nc" id="L60">                Map.of(&quot;department&quot;, &quot;HR &amp; L&amp;D&quot;, &quot;completion&quot;, 91)</span>
+        );
+
+<span class="nc" id="L63">        return DashboardAnalyticsResponse.builder()</span>
+<span class="nc" id="L64">                .totalCourses(totalCourses)</span>
+<span class="nc" id="L65">                .activeLearners(activeLearners)</span>
+<span class="nc" id="L66">                .averageCompletionPercentage(Math.round(completionPct * 100.0) / 100.0)</span>
+<span class="nc" id="L67">                .certificatesIssued(certs)</span>
+<span class="nc" id="L68">                .placementPercentage(Math.round(placementPct * 100.0) / 100.0)</span>
+<span class="nc" id="L69">                .monthlyEnrollments(monthly)</span>
+<span class="nc" id="L70">                .departmentProgress(deptProgress)</span>
+<span class="nc" id="L71">                .build();</span>
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public String exportCourseCompletionCsv(Long organizationId) {
+<span class="nc bnc" id="L77" title="All 2 branches missed.">        Long orgId = organizationId != null ? organizationId : 1L;</span>
+<span class="nc" id="L78">        StringBuilder sb = new StringBuilder(&quot;EnrollmentId,CourseCode,CourseName,Learner,Status,CompletionPct\n&quot;);</span>
+<span class="nc bnc" id="L79" title="All 2 branches missed.">        for (CourseEnrollment e : enrollmentRepository.findByOrganizationId(orgId, Pageable.unpaged()).getContent()) {</span>
+<span class="nc" id="L80">            sb.append(e.getId()).append(',')</span>
+<span class="nc" id="L81">              .append(e.getCourse().getCourseCode()).append(',')</span>
+<span class="nc" id="L82">              .append('&quot;').append(e.getCourse().getCourseName()).append('&quot;').append(',')</span>
+<span class="nc" id="L83">              .append('&quot;').append(e.getLearner().getFirstName()).append(' ').append(e.getLearner().getLastName()).append('&quot;').append(',')</span>
+<span class="nc" id="L84">              .append(e.getStatus()).append(',')</span>
+<span class="nc" id="L85">              .append(e.getCompletionPercentage()).append('\n');</span>
+<span class="nc" id="L86">        }</span>
+<span class="nc" id="L87">        return sb.toString();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

@@ -1,0 +1,19 @@
+package com.lms.enterprise;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.cache.annotation.EnableCaching;
+import org.springframework.scheduling.annotation.EnableAsync;
+import org.springframework.scheduling.annotation.EnableScheduling;
+
+@SpringBootApplication
+@EnableCaching
+@EnableAsync
+@EnableScheduling
+public class LmsEnterpriseApplication {
+
+    public static void main(String[] args) {
+        SpringApplication.run(LmsEnterpriseApplication.class, args);
+        System.out.println("REAL_HASH: " + new org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder(10).encode("Admin@123"));
+    }
+}

@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AuditAspect.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">AI-Powered Enterprise LMS</a> &gt; <a href="index.source.html" class="el_package">com.lms.enterprise.util</a> &gt; <span class="el_source">AuditAspect.java</span></div><h1>AuditAspect.java</h1><pre class="source lang-java linenums">package com.lms.enterprise.util;
+
+import com.lms.enterprise.entity.AuditLog;
+import com.lms.enterprise.repository.AuditLogRepository;
+import com.lms.enterprise.security.UserPrincipal;
+import jakarta.servlet.http.HttpServletRequest;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.aspectj.lang.JoinPoint;
+import org.aspectj.lang.annotation.AfterReturning;
+import org.aspectj.lang.annotation.Aspect;
+import org.springframework.scheduling.annotation.Async;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.stereotype.Component;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
+
+import java.time.LocalDateTime;
+
+<span class="fc" id="L21">@Slf4j</span>
+@Aspect
+@Component
+<span class="fc" id="L24">@RequiredArgsConstructor</span>
+public class AuditAspect {
+
+    private final AuditLogRepository auditLogRepository;
+
+    @AfterReturning(&quot;@annotation(auditable)&quot;)
+    public void logActivity(JoinPoint joinPoint, Auditable auditable) {
+        try {
+<span class="nc" id="L32">            Authentication auth = SecurityContextHolder.getContext().getAuthentication();</span>
+<span class="nc" id="L33">            Long userId = null;</span>
+<span class="nc" id="L34">            Long orgId = null;</span>
+<span class="nc" id="L35">            String username = &quot;ANONYMOUS&quot;;</span>
+
+<span class="nc bnc" id="L37" title="All 4 branches missed.">            if (auth != null &amp;&amp; auth.getPrincipal() instanceof UserPrincipal principal) {</span>
+<span class="nc" id="L38">                userId = principal.getId();</span>
+<span class="nc" id="L39">                orgId = principal.getOrganizationId();</span>
+<span class="nc" id="L40">                username = principal.getEmail();</span>
+            }
+
+<span class="nc" id="L43">            String ipAddress = &quot;UNKNOWN&quot;;</span>
+<span class="nc" id="L44">            String device = &quot;UNKNOWN&quot;;</span>
+<span class="nc" id="L45">            ServletRequestAttributes attrs = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();</span>
+<span class="nc bnc" id="L46" title="All 2 branches missed.">            if (attrs != null) {</span>
+<span class="nc" id="L47">                HttpServletRequest req = attrs.getRequest();</span>
+<span class="nc" id="L48">                ipAddress = req.getRemoteAddr();</span>
+<span class="nc bnc" id="L49" title="All 2 branches missed.">                device = req.getHeader(&quot;User-Agent&quot;) != null ? req.getHeader(&quot;User-Agent&quot;) : &quot;UNKNOWN&quot;;</span>
+            }
+
+<span class="nc" id="L52">            saveAuditAsync(orgId, userId, username, auditable.action(), auditable.module(),</span>
+<span class="nc" id="L53">                    joinPoint.getSignature().toShortString(), ipAddress, device);</span>
+<span class="nc" id="L54">        } catch (Exception ex) {</span>
+<span class="nc" id="L55">            log.warn(&quot;Audit logging skipped: {}&quot;, ex.getMessage());</span>
+<span class="nc" id="L56">        }</span>
+<span class="nc" id="L57">    }</span>
+
+    @Async
+    public void saveAuditAsync(Long orgId, Long userId, String username, String action,
+                               String module, String details, String ipAddress, String device) {
+<span class="nc" id="L62">        auditLogRepository.save(AuditLog.builder()</span>
+<span class="nc" id="L63">                .organizationId(orgId)</span>
+<span class="nc" id="L64">                .userId(userId)</span>
+<span class="nc" id="L65">                .username(username)</span>
+<span class="nc" id="L66">                .action(action)</span>
+<span class="nc" id="L67">                .module(module)</span>
+<span class="nc" id="L68">                .details(details)</span>
+<span class="nc" id="L69">                .ipAddress(ipAddress)</span>
+<span class="nc bnc" id="L70" title="All 2 branches missed.">                .device(device.length() &gt; 250 ? device.substring(0, 250) : device)</span>
+<span class="nc" id="L71">                .eventTime(LocalDateTime.now())</span>
+<span class="nc" id="L72">                .build());</span>
+<span class="nc" id="L73">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

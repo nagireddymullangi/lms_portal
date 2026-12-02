@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Assessment.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">AI-Powered Enterprise LMS</a> &gt; <a href="index.source.html" class="el_package">com.lms.enterprise.entity</a> &gt; <span class="el_source">Assessment.java</span></div><h1>Assessment.java</h1><pre class="source lang-java linenums">package com.lms.enterprise.entity;
+
+import com.lms.enterprise.entity.enums.LmsEnums.AssessmentStatus;
+import com.lms.enterprise.entity.enums.LmsEnums.AssessmentType;
+import jakarta.persistence.*;
+import lombok.*;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+
+@Entity
+@Table(name = &quot;assessments&quot;)
+<span class="pc bpc" id="L15" title="9 of 18 branches missed.">@Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder</span>
+public class Assessment extends BaseEntity {
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = &quot;organization_id&quot;, nullable = false)
+<span class="fc" id="L20">    private Organization organization;</span>
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = &quot;course_id&quot;, nullable = false)
+<span class="nc" id="L24">    private Course course;</span>
+
+    @Column(nullable = false, length = 250)
+<span class="fc" id="L27">    private String title;</span>
+
+    @Column(columnDefinition = &quot;TEXT&quot;)
+<span class="nc" id="L30">    private String description;</span>
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = &quot;assessment_type&quot;, nullable = false)
+    @Builder.Default
+<span class="nc" id="L35">    private AssessmentType assessmentType = AssessmentType.OBJECTIVE;</span>
+
+    @Column(name = &quot;duration_minutes&quot;, nullable = false)
+    @Builder.Default
+<span class="pc" id="L39">    private Integer durationMinutes = 60;</span>
+
+    @Column(name = &quot;total_marks&quot;, nullable = false, precision = 8, scale = 2)
+    @Builder.Default
+<span class="fc" id="L43">    private BigDecimal totalMarks = new BigDecimal(&quot;100.00&quot;);</span>
+
+    @Column(name = &quot;passing_marks&quot;, nullable = false, precision = 8, scale = 2)
+    @Builder.Default
+<span class="fc" id="L47">    private BigDecimal passingMarks = new BigDecimal(&quot;40.00&quot;);</span>
+
+    @Column(name = &quot;randomize_questions&quot;, nullable = false)
+    @Builder.Default
+<span class="nc" id="L51">    private boolean randomizeQuestions = true;</span>
+
+    @Column(name = &quot;negative_marking&quot;, nullable = false)
+    @Builder.Default
+<span class="fc" id="L55">    private boolean negativeMarking = false;</span>
+
+    @Column(name = &quot;negative_marks_per_question&quot;, nullable = false, precision = 5, scale = 2)
+    @Builder.Default
+<span class="fc" id="L59">    private BigDecimal negativeMarksPerQuestion = BigDecimal.ZERO;</span>
+
+    @Column(name = &quot;due_date&quot;)
+<span class="nc" id="L62">    private LocalDateTime dueDate;</span>
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    @Builder.Default
+<span class="nc" id="L67">    private AssessmentStatus status = AssessmentStatus.PUBLISHED;</span>
+
+    @OneToMany(mappedBy = &quot;assessment&quot;, cascade = CascadeType.ALL, orphanRemoval = true)
+    @Builder.Default
+<span class="fc" id="L71">    private List&lt;Question&gt; questions = new ArrayList&lt;&gt;();</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>LiveSessionController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">AI-Powered Enterprise LMS</a> &gt; <a href="index.source.html" class="el_package">com.lms.enterprise.controller</a> &gt; <span class="el_source">LiveSessionController.java</span></div><h1>LiveSessionController.java</h1><pre class="source lang-java linenums">package com.lms.enterprise.controller;
+
+import com.lms.enterprise.dto.ApiResponse;
+import com.lms.enterprise.dto.ModuleDtos.LiveSessionRequest;
+import com.lms.enterprise.dto.PagedResponse;
+import com.lms.enterprise.entity.Course;
+import com.lms.enterprise.entity.LiveSession;
+import com.lms.enterprise.entity.SessionAttendance;
+import com.lms.enterprise.entity.User;
+import com.lms.enterprise.exception.ResourceNotFoundException;
+import com.lms.enterprise.repository.CourseRepository;
+import com.lms.enterprise.repository.LiveSessionRepository;
+import com.lms.enterprise.repository.SessionAttendanceRepository;
+import com.lms.enterprise.repository.UserRepository;
+import com.lms.enterprise.security.TenantContext;
+import com.lms.enterprise.security.UserPrincipal;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping(&quot;/api/v1/sessions&quot;)
+<span class="fc" id="L30">@RequiredArgsConstructor</span>
+@Tag(name = &quot;Online Learning &amp; Live Sessions&quot;, description = &quot;Zoom / MS Teams live classes and attendance tracking&quot;)
+public class LiveSessionController {
+
+    private final LiveSessionRepository sessionRepository;
+    private final SessionAttendanceRepository attendanceRepository;
+    private final CourseRepository courseRepository;
+    private final UserRepository userRepository;
+
+    @PostMapping
+    @PreAuthorize(&quot;hasAnyRole('SUPER_ADMIN', 'ORG_ADMIN', 'TRAINER')&quot;)
+    @Operation(summary = &quot;Schedule a live class session&quot;)
+    public ResponseEntity&lt;ApiResponse&lt;LiveSession&gt;&gt; schedule(
+            @Valid @RequestBody LiveSessionRequest req,
+            @AuthenticationPrincipal UserPrincipal principal) {
+<span class="nc" id="L45">        Course course = courseRepository.findById(req.getCourseId())</span>
+<span class="nc" id="L46">                .orElseThrow(() -&gt; new ResourceNotFoundException(&quot;Course not found&quot;));</span>
+<span class="nc" id="L47">        User trainer = userRepository.findById(principal.getId())</span>
+<span class="nc" id="L48">                .orElseThrow(() -&gt; new ResourceNotFoundException(&quot;Trainer not found&quot;));</span>
+
+<span class="nc" id="L50">        LiveSession session = sessionRepository.save(LiveSession.builder()</span>
+<span class="nc" id="L51">                .organization(course.getOrganization())</span>
+<span class="nc" id="L52">                .course(course)</span>
+<span class="nc" id="L53">                .trainer(trainer)</span>
+<span class="nc" id="L54">                .title(req.getTitle())</span>
+<span class="nc" id="L55">                .description(req.getDescription())</span>
+<span class="nc" id="L56">                .platform(req.getPlatform())</span>
+<span class="nc" id="L57">                .meetingLink(req.getMeetingLink())</span>
+<span class="nc" id="L58">                .startDate(req.getStartDate())</span>
+<span class="nc" id="L59">                .endDate(req.getEndDate())</span>
+<span class="nc" id="L60">                .build());</span>
+<span class="nc" id="L61">        return ResponseEntity.ok(ApiResponse.ok(session, &quot;Live session scheduled&quot;));</span>
+    }
+
+    @GetMapping
+    @Operation(summary = &quot;List scheduled live sessions&quot;)
+    public ResponseEntity&lt;ApiResponse&lt;PagedResponse&lt;LiveSession&gt;&gt;&gt; list(@PageableDefault(size = 20) Pageable pageable) {
+<span class="nc bnc" id="L67" title="All 2 branches missed.">        Long orgId = TenantContext.getOrganizationId() != null ? TenantContext.getOrganizationId() : 1L;</span>
+<span class="nc" id="L68">        return ResponseEntity.ok(ApiResponse.ok(PagedResponse.from(sessionRepository.findByOrganizationIdAndDeletedFalse(orgId, pageable))));</span>
+    }
+
+    @PostMapping(&quot;/{sessionId}/attendance&quot;)
+    @Operation(summary = &quot;Mark learner attendance for a live session&quot;)
+    public ResponseEntity&lt;ApiResponse&lt;SessionAttendance&gt;&gt; markAttendance(
+            @PathVariable Long sessionId,
+            @AuthenticationPrincipal UserPrincipal principal) {
+<span class="nc" id="L76">        LiveSession session = sessionRepository.findById(sessionId)</span>
+<span class="nc" id="L77">                .orElseThrow(() -&gt; new ResourceNotFoundException(&quot;Session not found&quot;));</span>
+<span class="nc" id="L78">        User learner = userRepository.findById(principal.getId())</span>
+<span class="nc" id="L79">                .orElseThrow(() -&gt; new ResourceNotFoundException(&quot;User not found&quot;));</span>
+
+<span class="nc" id="L81">        SessionAttendance attendance = attendanceRepository.findBySessionIdAndLearnerId(sessionId, learner.getId())</span>
+<span class="nc" id="L82">                .orElseGet(() -&gt; attendanceRepository.save(SessionAttendance.builder()</span>
+<span class="nc" id="L83">                        .session(session)</span>
+<span class="nc" id="L84">                        .learner(learner)</span>
+<span class="nc" id="L85">                        .attended(true)</span>
+<span class="nc" id="L86">                        .build()));</span>
+<span class="nc" id="L87">        return ResponseEntity.ok(ApiResponse.ok(attendance, &quot;Attendance recorded&quot;));</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

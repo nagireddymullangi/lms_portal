@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CertificateServiceImpl.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">AI-Powered Enterprise LMS</a> &gt; <a href="index.source.html" class="el_package">com.lms.enterprise.service.impl</a> &gt; <span class="el_source">CertificateServiceImpl.java</span></div><h1>CertificateServiceImpl.java</h1><pre class="source lang-java linenums">package com.lms.enterprise.service.impl;
+
+import com.lms.enterprise.dto.ModuleDtos.CertificateResponse;
+import com.lms.enterprise.dto.PagedResponse;
+import com.lms.enterprise.entity.Certificate;
+import com.lms.enterprise.entity.Course;
+import com.lms.enterprise.entity.User;
+import com.lms.enterprise.entity.enums.LmsEnums.CertificateStatus;
+import com.lms.enterprise.entity.enums.LmsEnums.NotificationChannel;
+import com.lms.enterprise.entity.enums.LmsEnums.NotificationEventType;
+import com.lms.enterprise.exception.ResourceNotFoundException;
+import com.lms.enterprise.mapper.LmsMapper;
+import com.lms.enterprise.repository.CertificateRepository;
+import com.lms.enterprise.repository.CourseRepository;
+import com.lms.enterprise.repository.UserRepository;
+import com.lms.enterprise.service.CertificateService;
+import com.lms.enterprise.service.NotificationService;
+import com.lms.enterprise.util.Auditable;
+import com.lms.enterprise.util.PdfCertificateGenerator;
+import com.lms.enterprise.util.QrCodeGenerator;
+import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDate;
+import java.util.UUID;
+
+@Service
+<span class="fc" id="L31">@RequiredArgsConstructor</span>
+public class CertificateServiceImpl implements CertificateService {
+
+    private final CertificateRepository certificateRepository;
+    private final UserRepository userRepository;
+    private final CourseRepository courseRepository;
+    private final QrCodeGenerator qrCodeGenerator;
+    private final PdfCertificateGenerator pdfCertificateGenerator;
+    private final NotificationService notificationService;
+    private final LmsMapper mapper;
+
+    @Value(&quot;${lms.app.base-url:http://localhost:8080}&quot;)
+    private String baseUrl;
+
+    @Override
+    @Transactional
+    @Auditable(action = &quot;ISSUE_CERTIFICATE&quot;, module = &quot;CERTIFICATE&quot;)
+    public CertificateResponse issueCertificate(Long learnerId, Long courseId) {
+<span class="nc" id="L49">        return certificateRepository.findByLearnerIdAndCourseId(learnerId, courseId)</span>
+<span class="nc" id="L50">                .map(mapper::toCertificateResponse)</span>
+<span class="nc" id="L51">                .orElseGet(() -&gt; {</span>
+<span class="nc" id="L52">                    User learner = userRepository.findById(learnerId)</span>
+<span class="nc" id="L53">                            .orElseThrow(() -&gt; new ResourceNotFoundException(&quot;Learner not found&quot;));</span>
+<span class="nc" id="L54">                    Course course = courseRepository.findById(courseId)</span>
+<span class="nc" id="L55">                            .orElseThrow(() -&gt; new ResourceNotFoundException(&quot;Course not found&quot;));</span>
+
+<span class="nc" id="L57">                    String certNumber = &quot;LMS-&quot; + LocalDate.now().getYear() + &quot;-&quot;</span>
+<span class="nc" id="L58">                            + UUID.randomUUID().toString().substring(0, 8).toUpperCase();</span>
+<span class="nc" id="L59">                    String verifyUrl = baseUrl + &quot;/api/v1/certificates/verify/&quot; + certNumber;</span>
+<span class="nc" id="L60">                    String qrBase64 = qrCodeGenerator.generateQrCodeBase64(verifyUrl);</span>
+
+<span class="nc" id="L62">                    Certificate cert = certificateRepository.save(Certificate.builder()</span>
+<span class="nc" id="L63">                            .organization(course.getOrganization())</span>
+<span class="nc" id="L64">                            .learner(learner)</span>
+<span class="nc" id="L65">                            .course(course)</span>
+<span class="nc" id="L66">                            .certificateNumber(certNumber)</span>
+<span class="nc" id="L67">                            .qrCodeBase64(qrBase64)</span>
+<span class="nc" id="L68">                            .issueDate(LocalDate.now())</span>
+<span class="nc" id="L69">                            .expiryDate(LocalDate.now().plusYears(3))</span>
+<span class="nc" id="L70">                            .verificationUrl(verifyUrl)</span>
+<span class="nc" id="L71">                            .status(CertificateStatus.ACTIVE)</span>
+<span class="nc" id="L72">                            .build());</span>
+
+<span class="nc" id="L74">                    notificationService.sendNotification(</span>
+<span class="nc" id="L75">                            learner.getId(),</span>
+<span class="nc" id="L76">                            &quot;Certificate Issued: &quot; + course.getCourseName(),</span>
+                            &quot;Congratulations! Your certificate &quot; + certNumber + &quot; is ready to download.&quot;,
+                            NotificationChannel.EMAIL,
+                            NotificationEventType.CERTIFICATE_ISSUED);
+
+<span class="nc" id="L81">                    return mapper.toCertificateResponse(cert);</span>
+                });
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public CertificateResponse verifyCertificate(String certificateNumber) {
+<span class="nc" id="L88">        Certificate cert = certificateRepository.findByCertificateNumber(certificateNumber)</span>
+<span class="nc" id="L89">                .orElseThrow(() -&gt; new ResourceNotFoundException(&quot;Certificate not found: &quot; + certificateNumber));</span>
+<span class="nc" id="L90">        return mapper.toCertificateResponse(cert);</span>
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public byte[] downloadCertificatePdf(String certificateNumber) {
+<span class="nc" id="L96">        Certificate cert = certificateRepository.findByCertificateNumber(certificateNumber)</span>
+<span class="nc" id="L97">                .orElseThrow(() -&gt; new ResourceNotFoundException(&quot;Certificate not found: &quot; + certificateNumber));</span>
+
+<span class="nc" id="L99">        return pdfCertificateGenerator.generateCertificatePdf(</span>
+<span class="nc" id="L100">                cert.getLearner().getFirstName() + &quot; &quot; + cert.getLearner().getLastName(),</span>
+<span class="nc" id="L101">                cert.getCourse().getCourseName(),</span>
+<span class="nc" id="L102">                cert.getOrganization().getName(),</span>
+<span class="nc" id="L103">                cert.getCertificateNumber(),</span>
+<span class="nc" id="L104">                cert.getIssueDate(),</span>
+<span class="nc" id="L105">                cert.getVerificationUrl());</span>
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public PagedResponse&lt;CertificateResponse&gt; getLearnerCertificates(Long learnerId, Pageable pageable) {
+<span class="nc" id="L111">        return PagedResponse.from(certificateRepository.findByLearnerId(learnerId, pageable)</span>
+<span class="nc" id="L112">                .map(mapper::toCertificateResponse));</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

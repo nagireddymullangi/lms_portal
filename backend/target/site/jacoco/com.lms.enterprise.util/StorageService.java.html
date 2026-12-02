@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>StorageService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">AI-Powered Enterprise LMS</a> &gt; <a href="index.source.html" class="el_package">com.lms.enterprise.util</a> &gt; <span class="el_source">StorageService.java</span></div><h1>StorageService.java</h1><pre class="source lang-java linenums">package com.lms.enterprise.util;
+
+import com.lms.enterprise.entity.enums.LmsEnums.StorageProvider;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
+import java.util.UUID;
+
+<span class="fc" id="L16">@Slf4j</span>
+@Service
+<span class="fc" id="L18">public class StorageService {</span>
+
+    @Value(&quot;${lms.storage.provider:LOCAL}&quot;)
+    private String provider;
+
+    @Value(&quot;${lms.storage.local-dir:./uploads}&quot;)
+    private String localDir;
+
+    @Value(&quot;${lms.storage.aws-bucket:lms-enterprise-bucket}&quot;)
+    private String awsBucket;
+
+    @Value(&quot;${lms.storage.azure-container:lms-content}&quot;)
+    private String azureContainer;
+
+    public StorageResult store(MultipartFile file, String folder) throws IOException {
+<span class="nc bnc" id="L33" title="All 2 branches missed.">        String originalName = file.getOriginalFilename() != null ? file.getOriginalFilename() : &quot;file&quot;;</span>
+<span class="nc" id="L34">        String safeFileName = UUID.randomUUID() + &quot;_&quot; + originalName.replaceAll(&quot;[^a-zA-Z0-9._-]&quot;, &quot;_&quot;);</span>
+
+<span class="nc bnc" id="L36" title="All 2 branches missed.">        if (&quot;AWS_S3&quot;.equalsIgnoreCase(provider)) {</span>
+<span class="nc" id="L37">            String s3Url = String.format(&quot;https://%s.s3.amazonaws.com/%s/%s&quot;, awsBucket, folder, safeFileName);</span>
+<span class="nc" id="L38">            log.info(&quot;S3 storage strategy selected -&gt; {}&quot;, s3Url);</span>
+<span class="nc" id="L39">            return new StorageResult(StorageProvider.AWS_S3, s3Url, file.getSize());</span>
+        }
+<span class="nc bnc" id="L41" title="All 2 branches missed.">        if (&quot;AZURE_BLOB&quot;.equalsIgnoreCase(provider)) {</span>
+<span class="nc" id="L42">            String azureUrl = String.format(&quot;https://lmsstorage.blob.core.windows.net/%s/%s/%s&quot;, azureContainer, folder, safeFileName);</span>
+<span class="nc" id="L43">            log.info(&quot;Azure Blob storage strategy selected -&gt; {}&quot;, azureUrl);</span>
+<span class="nc" id="L44">            return new StorageResult(StorageProvider.AZURE_BLOB, azureUrl, file.getSize());</span>
+        }
+
+<span class="nc" id="L47">        Path targetDir = Paths.get(localDir, folder).toAbsolutePath().normalize();</span>
+<span class="nc" id="L48">        Files.createDirectories(targetDir);</span>
+<span class="nc" id="L49">        Path targetPath = targetDir.resolve(safeFileName);</span>
+<span class="nc" id="L50">        Files.copy(file.getInputStream(), targetPath, StandardCopyOption.REPLACE_EXISTING);</span>
+<span class="nc" id="L51">        return new StorageResult(StorageProvider.LOCAL, &quot;/uploads/&quot; + folder + &quot;/&quot; + safeFileName, file.getSize());</span>
+    }
+
+<span class="nc" id="L54">    public record StorageResult(StorageProvider provider, String url, long sizeBytes) {}</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

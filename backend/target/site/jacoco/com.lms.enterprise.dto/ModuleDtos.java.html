@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ModuleDtos.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">AI-Powered Enterprise LMS</a> &gt; <a href="index.source.html" class="el_package">com.lms.enterprise.dto</a> &gt; <span class="el_source">ModuleDtos.java</span></div><h1>ModuleDtos.java</h1><pre class="source lang-java linenums">package com.lms.enterprise.dto;
+
+import com.lms.enterprise.entity.enums.LmsEnums.*;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import lombok.Builder;
+import lombok.Data;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Map;
+
+public final class ModuleDtos {
+    private ModuleDtos() {}
+
+<span class="nc bnc" id="L19" title="All 62 branches missed.">    @Data</span>
+    public static class OrganizationRequest {
+<span class="nc" id="L21">        @NotBlank private String tenantCode;</span>
+<span class="nc" id="L22">        @NotBlank private String name;</span>
+<span class="nc" id="L23">        private OrgType orgType = OrgType.ENTERPRISE;</span>
+<span class="nc" id="L24">        private SubscriptionPlan subscriptionPlan = SubscriptionPlan.ENTERPRISE;</span>
+<span class="nc" id="L25">        @NotBlank @Email private String contactEmail;</span>
+<span class="nc" id="L26">        private String contactPhone;</span>
+<span class="nc" id="L27">        private Integer maxUsers = 1000;</span>
+    }
+
+<span class="nc bnc" id="L30" title="All 70 branches missed.">    @Data</span>
+    public static class LiveSessionRequest {
+<span class="nc" id="L32">        @NotNull private Long courseId;</span>
+<span class="nc" id="L33">        private Long batchId;</span>
+<span class="nc" id="L34">        @NotBlank private String title;</span>
+<span class="nc" id="L35">        private String description;</span>
+<span class="nc" id="L36">        private SessionPlatform platform = SessionPlatform.ZOOM;</span>
+<span class="nc" id="L37">        @NotBlank private String meetingLink;</span>
+<span class="nc" id="L38">        @NotNull private LocalDateTime startDate;</span>
+<span class="nc" id="L39">        @NotNull private LocalDateTime endDate;</span>
+    }
+
+<span class="nc bnc" id="L42" title="All 86 branches missed.">    @Data</span>
+<span class="nc" id="L43">    @Builder</span>
+    public static class CertificateResponse {
+<span class="nc" id="L45">        private Long id;</span>
+<span class="nc" id="L46">        private String certificateNumber;</span>
+<span class="nc" id="L47">        private String learnerName;</span>
+<span class="nc" id="L48">        private String courseName;</span>
+<span class="nc" id="L49">        private String organizationName;</span>
+<span class="nc" id="L50">        private LocalDate issueDate;</span>
+<span class="nc" id="L51">        private LocalDate expiryDate;</span>
+<span class="nc" id="L52">        private String verificationUrl;</span>
+<span class="nc" id="L53">        private String qrCodeBase64;</span>
+<span class="nc" id="L54">        private CertificateStatus status;</span>
+    }
+
+<span class="nc bnc" id="L57" title="All 28 branches missed.">    @Data</span>
+<span class="nc" id="L58">    @Builder</span>
+    public static class SkillGapItem {
+<span class="nc" id="L60">        private String skillName;</span>
+<span class="nc" id="L61">        private String category;</span>
+<span class="nc" id="L62">        private int currentLevel;</span>
+<span class="nc" id="L63">        private int requiredLevel;</span>
+<span class="nc" id="L64">        private int gapScore;</span>
+    }
+
+<span class="nc bnc" id="L67" title="All 46 branches missed.">    @Data</span>
+<span class="nc" id="L68">    @Builder</span>
+    public static class SkillGapResponse {
+<span class="nc" id="L70">        private Long userId;</span>
+<span class="nc" id="L71">        private List&lt;SkillGapItem&gt; skills;</span>
+<span class="nc" id="L72">        private List&lt;CourseDtos.CourseResponse&gt; recommendedCourses;</span>
+<span class="nc" id="L73">        private List&lt;String&gt; recommendedCertifications;</span>
+<span class="nc" id="L74">        private String aiSummary;</span>
+    }
+
+<span class="nc bnc" id="L77" title="All 22 branches missed.">    @Data</span>
+    public static class AiChatRequest {
+<span class="nc" id="L79">        @NotBlank private String message;</span>
+<span class="nc" id="L80">        private Long courseId;</span>
+    }
+
+<span class="nc bnc" id="L83" title="All 30 branches missed.">    @Data</span>
+<span class="nc" id="L84">    @Builder</span>
+    public static class AiChatResponse {
+<span class="nc" id="L86">        private String reply;</span>
+<span class="nc" id="L87">        private String modelUsed;</span>
+<span class="nc" id="L88">        private List&lt;String&gt; suggestedActions;</span>
+    }
+
+<span class="nc bnc" id="L91" title="All 32 branches missed.">    @Data</span>
+<span class="nc" id="L92">    @Builder</span>
+    public static class DashboardAnalyticsResponse {
+<span class="nc" id="L94">        private long totalCourses;</span>
+<span class="nc" id="L95">        private long activeLearners;</span>
+<span class="nc" id="L96">        private double averageCompletionPercentage;</span>
+<span class="nc" id="L97">        private long certificatesIssued;</span>
+<span class="nc" id="L98">        private double placementPercentage;</span>
+<span class="nc" id="L99">        private List&lt;Map&lt;String, Object&gt;&gt; monthlyEnrollments;</span>
+<span class="nc" id="L100">        private List&lt;Map&lt;String, Object&gt;&gt; departmentProgress;</span>
+    }
+
+<span class="nc bnc" id="L103" title="All 46 branches missed.">    @Data</span>
+    public static class PlacementRequest {
+<span class="nc" id="L105">        @NotNull private Long candidateId;</span>
+<span class="nc" id="L106">        @NotNull private Long jobOpeningId;</span>
+<span class="nc" id="L107">        private PlacementStatus placementStatus = PlacementStatus.APPLIED;</span>
+<span class="nc" id="L108">        private String offeredCtc;</span>
+<span class="nc" id="L109">        private String remarks;</span>
+    }
+
+<span class="nc bnc" id="L112" title="All 78 branches missed.">    @Data</span>
+<span class="nc" id="L113">    @Builder</span>
+    public static class PlacementResponse {
+<span class="nc" id="L115">        private Long id;</span>
+<span class="nc" id="L116">        private Long candidateId;</span>
+<span class="nc" id="L117">        private String candidateName;</span>
+<span class="nc" id="L118">        private String jobTitle;</span>
+<span class="nc" id="L119">        private String companyName;</span>
+<span class="nc" id="L120">        private PlacementStatus placementStatus;</span>
+<span class="nc" id="L121">        private String offeredCtc;</span>
+<span class="nc" id="L122">        private LocalDate offerDate;</span>
+<span class="nc" id="L123">        private LocalDate joiningDate;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

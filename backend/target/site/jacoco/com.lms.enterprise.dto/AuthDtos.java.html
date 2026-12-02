@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AuthDtos.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">AI-Powered Enterprise LMS</a> &gt; <a href="index.source.html" class="el_package">com.lms.enterprise.dto</a> &gt; <span class="el_source">AuthDtos.java</span></div><h1>AuthDtos.java</h1><pre class="source lang-java linenums">package com.lms.enterprise.dto;
+
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+import lombok.Builder;
+import lombok.Data;
+
+import java.util.Set;
+
+public final class AuthDtos {
+    private AuthDtos() {}
+
+<span class="pc bnc" id="L14" title="All 22 branches missed.">    @Data</span>
+    public static class LoginRequest {
+        @NotBlank @Email
+<span class="nc" id="L17">        private String email;</span>
+        @NotBlank
+<span class="nc" id="L19">        private String password;</span>
+    }
+
+<span class="pc bnc" id="L22" title="All 94 branches missed.">    @Data</span>
+    public static class RegisterRequest {
+<span class="fc" id="L24">        @NotBlank private String firstName;</span>
+<span class="fc" id="L25">        @NotBlank private String lastName;</span>
+<span class="fc" id="L26">        @NotBlank @Email private String email;</span>
+<span class="fc" id="L27">        @NotBlank @Size(min = 8) private String password;</span>
+<span class="fc" id="L28">        private String mobile;</span>
+<span class="fc" id="L29">        private String employeeCode;</span>
+<span class="fc" id="L30">        private String studentCode;</span>
+<span class="fc" id="L31">        private String department;</span>
+<span class="fc" id="L32">        private String designation;</span>
+<span class="fc" id="L33">        private Long organizationId;</span>
+<span class="fc" id="L34">        private String role = &quot;LEARNER&quot;;</span>
+    }
+
+<span class="nc bnc" id="L37" title="All 14 branches missed.">    @Data</span>
+    public static class RefreshTokenRequest {
+<span class="nc" id="L39">        @NotBlank private String refreshToken;</span>
+    }
+
+<span class="nc bnc" id="L42" title="All 14 branches missed.">    @Data</span>
+    public static class ForgotPasswordRequest {
+<span class="nc" id="L44">        @NotBlank @Email private String email;</span>
+    }
+
+<span class="nc bnc" id="L47" title="All 22 branches missed.">    @Data</span>
+    public static class ResetPasswordRequest {
+<span class="nc" id="L49">        @NotBlank private String token;</span>
+<span class="nc" id="L50">        @NotBlank @Size(min = 8) private String newPassword;</span>
+    }
+
+<span class="nc bnc" id="L53" title="All 70 branches missed.">    @Data</span>
+<span class="pc" id="L54">    @Builder</span>
+    public static class AuthResponse {
+<span class="fc" id="L56">        private String accessToken;</span>
+<span class="nc" id="L57">        private String refreshToken;</span>
+<span class="nc" id="L58">        private String tokenType;</span>
+<span class="nc" id="L59">        private Long userId;</span>
+<span class="nc" id="L60">        private Long organizationId;</span>
+<span class="fc" id="L61">        private String email;</span>
+<span class="nc" id="L62">        private String fullName;</span>
+<span class="fc" id="L63">        private Set&lt;String&gt; roles;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

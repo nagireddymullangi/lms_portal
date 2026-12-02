@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>JwtAuthenticationFilter.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">AI-Powered Enterprise LMS</a> &gt; <a href="index.source.html" class="el_package">com.lms.enterprise.security</a> &gt; <span class="el_source">JwtAuthenticationFilter.java</span></div><h1>JwtAuthenticationFilter.java</h1><pre class="source lang-java linenums">package com.lms.enterprise.security;
+
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import lombok.RequiredArgsConstructor;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
+import org.springframework.stereotype.Component;
+import org.springframework.util.StringUtils;
+import org.springframework.web.filter.OncePerRequestFilter;
+
+import java.io.IOException;
+
+@Component
+<span class="fc" id="L18">@RequiredArgsConstructor</span>
+public class JwtAuthenticationFilter extends OncePerRequestFilter {
+
+    private final JwtTokenProvider jwtTokenProvider;
+    private final CustomUserDetailsService userDetailsService;
+
+    @Override
+    protected void doFilterInternal(HttpServletRequest request,
+                                    HttpServletResponse response,
+                                    FilterChain filterChain) throws ServletException, IOException {
+        try {
+<span class="fc" id="L29">            String token = extractBearerToken(request);</span>
+<span class="pc bpc" id="L30" title="3 of 4 branches missed.">            if (StringUtils.hasText(token) &amp;&amp; jwtTokenProvider.validateToken(token)) {</span>
+<span class="nc" id="L31">                String email = jwtTokenProvider.getEmailFromToken(token);</span>
+<span class="nc" id="L32">                UserPrincipal principal = (UserPrincipal) userDetailsService.loadUserByUsername(email);</span>
+
+<span class="nc" id="L34">                UsernamePasswordAuthenticationToken authentication =</span>
+<span class="nc" id="L35">                        new UsernamePasswordAuthenticationToken(principal, null, principal.getAuthorities());</span>
+<span class="nc" id="L36">                authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));</span>
+
+<span class="nc" id="L38">                SecurityContextHolder.getContext().setAuthentication(authentication);</span>
+<span class="nc" id="L39">                TenantContext.setOrganizationId(principal.getOrganizationId());</span>
+<span class="nc" id="L40">                TenantContext.setBranchId(principal.getBranchId());</span>
+            }
+<span class="fc" id="L42">            filterChain.doFilter(request, response);</span>
+        } finally {
+<span class="fc" id="L44">            TenantContext.clear();</span>
+        }
+<span class="fc" id="L46">    }</span>
+
+    private String extractBearerToken(HttpServletRequest request) {
+<span class="fc" id="L49">        String header = request.getHeader(&quot;Authorization&quot;);</span>
+<span class="pc bpc" id="L50" title="3 of 4 branches missed.">        if (StringUtils.hasText(header) &amp;&amp; header.startsWith(&quot;Bearer &quot;)) {</span>
+<span class="nc" id="L51">            return header.substring(7);</span>
+        }
+<span class="fc" id="L53">        return null;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

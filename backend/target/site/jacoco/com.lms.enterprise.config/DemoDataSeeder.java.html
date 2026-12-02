@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>DemoDataSeeder.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">AI-Powered Enterprise LMS</a> &gt; <a href="index.source.html" class="el_package">com.lms.enterprise.config</a> &gt; <span class="el_source">DemoDataSeeder.java</span></div><h1>DemoDataSeeder.java</h1><pre class="source lang-java linenums">package com.lms.enterprise.config;
+
+import com.lms.enterprise.entity.*;
+import com.lms.enterprise.entity.enums.LmsEnums.*;
+import com.lms.enterprise.repository.*;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.boot.CommandLineRunner;
+import org.springframework.context.annotation.Profile;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.Set;
+
+<span class="nc" id="L18">@Slf4j</span>
+@Component
+@Profile(&quot;local&quot;)
+<span class="nc" id="L21">@RequiredArgsConstructor</span>
+public class DemoDataSeeder implements CommandLineRunner {
+
+    private final OrganizationRepository organizationRepository;
+    private final RoleRepository roleRepository;
+    private final UserRepository userRepository;
+    private final CourseCategoryRepository categoryRepository;
+    private final CourseRepository courseRepository;
+    private final CourseEnrollmentRepository enrollmentRepository;
+    private final SkillMatrixRepository skillMatrixRepository;
+    private final CompanyRepository companyRepository;
+    private final JobOpeningRepository jobOpeningRepository;
+    private final PasswordEncoder passwordEncoder;
+
+    @Override
+    @Transactional
+    public void run(String... args) {
+<span class="nc bnc" id="L38" title="All 2 branches missed.">        if (organizationRepository.count() &gt; 0) {</span>
+<span class="nc" id="L39">            return;</span>
+        }
+
+<span class="nc" id="L42">        Organization org = organizationRepository.save(Organization.builder()</span>
+<span class="nc" id="L43">                .tenantCode(&quot;ACME-ENT&quot;)</span>
+<span class="nc" id="L44">                .name(&quot;Acme Global Enterprise&quot;)</span>
+<span class="nc" id="L45">                .orgType(OrgType.ENTERPRISE)</span>
+<span class="nc" id="L46">                .subscriptionPlan(SubscriptionPlan.ENTERPRISE)</span>
+<span class="nc" id="L47">                .subscriptionStatus(SubscriptionStatus.ACTIVE)</span>
+<span class="nc" id="L48">                .contactEmail(&quot;admin@acme-lms.com&quot;)</span>
+<span class="nc" id="L49">                .build());</span>
+
+<span class="nc" id="L51">        Role superAdminRole = roleRepository.save(Role.builder().name(&quot;SUPER_ADMIN&quot;).description(&quot;Super Admin&quot;).build());</span>
+<span class="nc" id="L52">        Role orgAdminRole = roleRepository.save(Role.builder().name(&quot;ORG_ADMIN&quot;).description(&quot;Org Admin&quot;).build());</span>
+<span class="nc" id="L53">        Role trainerRole = roleRepository.save(Role.builder().name(&quot;TRAINER&quot;).description(&quot;Trainer&quot;).build());</span>
+<span class="nc" id="L54">        Role learnerRole = roleRepository.save(Role.builder().name(&quot;LEARNER&quot;).description(&quot;Learner&quot;).build());</span>
+<span class="nc" id="L55">        Role hrRole = roleRepository.save(Role.builder().name(&quot;HR_MANAGER&quot;).description(&quot;HR Manager&quot;).build());</span>
+
+<span class="nc" id="L57">        String pwd = passwordEncoder.encode(&quot;Admin@123&quot;);</span>
+
+<span class="nc" id="L59">        userRepository.save(User.builder()</span>
+<span class="nc" id="L60">                .organization(org).employeeCode(&quot;EMP-0001&quot;).firstName(&quot;Elena&quot;).lastName(&quot;Vance&quot;)</span>
+<span class="nc" id="L61">                .email(&quot;superadmin@lms.com&quot;).passwordHash(pwd).department(&quot;Platform&quot;).designation(&quot;Chief Architect&quot;)</span>
+<span class="nc" id="L62">                .roles(Set.of(superAdminRole)).build());</span>
+<span class="nc" id="L63">        userRepository.save(User.builder()</span>
+<span class="nc" id="L64">                .organization(org).employeeCode(&quot;EMP-0002&quot;).firstName(&quot;Marcus&quot;).lastName(&quot;Chen&quot;)</span>
+<span class="nc" id="L65">                .email(&quot;orgadmin@lms.com&quot;).passwordHash(pwd).department(&quot;Engineering&quot;).designation(&quot;Director of L&amp;D&quot;)</span>
+<span class="nc" id="L66">                .roles(Set.of(orgAdminRole)).build());</span>
+<span class="nc" id="L67">        User trainer = userRepository.save(User.builder()</span>
+<span class="nc" id="L68">                .organization(org).employeeCode(&quot;EMP-0003&quot;).firstName(&quot;Priya&quot;).lastName(&quot;Sharma&quot;)</span>
+<span class="nc" id="L69">                .email(&quot;trainer@lms.com&quot;).passwordHash(pwd).department(&quot;Engineering&quot;).designation(&quot;Principal Instructor&quot;)</span>
+<span class="nc" id="L70">                .roles(Set.of(trainerRole)).build());</span>
+<span class="nc" id="L71">        User learner = userRepository.save(User.builder()</span>
+<span class="nc" id="L72">                .organization(org).employeeCode(&quot;EMP-0004&quot;).studentCode(&quot;STU-2026-01&quot;)</span>
+<span class="nc" id="L73">                .firstName(&quot;Alex&quot;).lastName(&quot;Rivera&quot;).email(&quot;learner@lms.com&quot;).passwordHash(pwd)</span>
+<span class="nc" id="L74">                .department(&quot;Engineering&quot;).designation(&quot;Senior Software Engineer&quot;)</span>
+<span class="nc" id="L75">                .roles(Set.of(learnerRole)).build());</span>
+<span class="nc" id="L76">        userRepository.save(User.builder()</span>
+<span class="nc" id="L77">                .organization(org).employeeCode(&quot;EMP-0005&quot;).firstName(&quot;Sophia&quot;).lastName(&quot;Patel&quot;)</span>
+<span class="nc" id="L78">                .email(&quot;hr@lms.com&quot;).passwordHash(pwd).department(&quot;Human Resources&quot;).designation(&quot;HR Talent Lead&quot;)</span>
+<span class="nc" id="L79">                .roles(Set.of(hrRole)).build());</span>
+
+<span class="nc" id="L81">        CourseCategory catJava = categoryRepository.save(CourseCategory.builder()</span>
+<span class="nc" id="L82">                .organization(org).name(&quot;Full-Stack Java &amp; React&quot;).slug(&quot;fullstack-java-react&quot;).build());</span>
+<span class="nc" id="L83">        CourseCategory catAi = categoryRepository.save(CourseCategory.builder()</span>
+<span class="nc" id="L84">                .organization(org).name(&quot;AI &amp; Data Engineering&quot;).slug(&quot;ai-data&quot;).build());</span>
+
+<span class="nc" id="L86">        Course c1 = courseRepository.save(Course.builder()</span>
+<span class="nc" id="L87">                .organization(org).category(catJava).trainer(trainer)</span>
+<span class="nc" id="L88">                .courseCode(&quot;JAVA-SB3-101&quot;).courseName(&quot;Enterprise Spring Boot 3 &amp; Microservices&quot;)</span>
+<span class="nc" id="L89">                .description(&quot;Build production REST APIs with Java 17, Spring Security JWT, JPA, and Docker.&quot;)</span>
+<span class="nc" id="L90">                .durationHours(40).level(CourseLevel.INTERMEDIATE).status(CourseStatus.PUBLISHED)</span>
+<span class="nc" id="L91">                .tags(&quot;Java 17,Spring Boot,JWT,Docker&quot;).price(new BigDecimal(&quot;299.00&quot;)).build());</span>
+<span class="nc" id="L92">        Course c2 = courseRepository.save(Course.builder()</span>
+<span class="nc" id="L93">                .organization(org).category(catAi).trainer(trainer)</span>
+<span class="nc" id="L94">                .courseCode(&quot;AI-ENG-201&quot;).courseName(&quot;Applied Generative AI &amp; RAG Systems&quot;)</span>
+<span class="nc" id="L95">                .description(&quot;Design enterprise AI assistants using OpenAI-compatible APIs and RAG.&quot;)</span>
+<span class="nc" id="L96">                .durationHours(32).level(CourseLevel.ADVANCED).status(CourseStatus.PUBLISHED)</span>
+<span class="nc" id="L97">                .tags(&quot;AI,LLM,OpenAI,RAG&quot;).price(new BigDecimal(&quot;399.00&quot;)).build());</span>
+
+<span class="nc" id="L99">        enrollmentRepository.save(CourseEnrollment.builder()</span>
+<span class="nc" id="L100">                .organization(org).course(c1).learner(learner)</span>
+<span class="nc" id="L101">                .status(EnrollmentStatus.IN_PROGRESS).completionPercentage(new BigDecimal(&quot;65.00&quot;)).build());</span>
+
+<span class="nc" id="L103">        skillMatrixRepository.saveAll(List.of(</span>
+<span class="nc" id="L104">                SkillMatrix.builder().organization(org).user(learner).skillName(&quot;Java 17 &amp; Spring Boot&quot;).category(&quot;BACKEND&quot;).currentLevel(4).requiredLevel(5).build(),</span>
+<span class="nc" id="L105">                SkillMatrix.builder().organization(org).user(learner).skillName(&quot;React 18 &amp; Material UI&quot;).category(&quot;FRONTEND&quot;).currentLevel(3).requiredLevel(4).build(),</span>
+<span class="nc" id="L106">                SkillMatrix.builder().organization(org).user(learner).skillName(&quot;Docker &amp; Kubernetes&quot;).category(&quot;DEVOPS&quot;).currentLevel(2).requiredLevel(5).build()</span>
+        ));
+
+<span class="nc" id="L109">        Company comp = companyRepository.save(Company.builder()</span>
+<span class="nc" id="L110">                .organization(org).name(&quot;CloudScale Technologies&quot;).industry(&quot;Cloud Infrastructure&quot;)</span>
+<span class="nc" id="L111">                .location(&quot;San Francisco, CA&quot;).contactEmail(&quot;talent@cloudscale.example.com&quot;).build());</span>
+<span class="nc" id="L112">        jobOpeningRepository.save(JobOpening.builder()</span>
+<span class="nc" id="L113">                .organization(org).company(comp).title(&quot;Senior Java Spring Boot Engineer&quot;)</span>
+<span class="nc" id="L114">                .requiredSkills(&quot;Java 17,Spring Boot,Docker&quot;).location(&quot;Remote&quot;).salaryPackage(&quot;$150,000&quot;).positionsCount(5).build());</span>
+
+<span class="nc" id="L116">        log.info(&quot;DemoDataSeeder initialized local H2 database with sample LMS records.&quot;);</span>
+<span class="nc" id="L117">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

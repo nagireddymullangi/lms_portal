@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AiAssistantServiceImpl.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">AI-Powered Enterprise LMS</a> &gt; <a href="index.source.html" class="el_package">com.lms.enterprise.service.impl</a> &gt; <span class="el_source">AiAssistantServiceImpl.java</span></div><h1>AiAssistantServiceImpl.java</h1><pre class="source lang-java linenums">package com.lms.enterprise.service.impl;
+
+import com.lms.enterprise.dto.CourseDtos.CourseResponse;
+import com.lms.enterprise.dto.ModuleDtos.*;
+import com.lms.enterprise.entity.Course;
+import com.lms.enterprise.entity.SkillMatrix;
+import com.lms.enterprise.entity.enums.LmsEnums.CourseStatus;
+import com.lms.enterprise.mapper.LmsMapper;
+import com.lms.enterprise.repository.CourseRepository;
+import com.lms.enterprise.repository.SkillMatrixRepository;
+import com.lms.enterprise.security.TenantContext;
+import com.lms.enterprise.service.AiAssistantService;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.reactive.function.client.WebClient;
+
+import java.util.List;
+import java.util.Map;
+
+<span class="fc" id="L23">@Slf4j</span>
+@Service
+<span class="fc" id="L25">@RequiredArgsConstructor</span>
+public class AiAssistantServiceImpl implements AiAssistantService {
+
+    private final SkillMatrixRepository skillMatrixRepository;
+    private final CourseRepository courseRepository;
+    private final LmsMapper mapper;
+    private final WebClient openAiWebClient;
+
+    @Value(&quot;${lms.ai.api-key:}&quot;)
+    private String openAiApiKey;
+
+    @Value(&quot;${lms.ai.model:gpt-4o-mini}&quot;)
+    private String openAiModel;
+
+    @Override
+    @Transactional(readOnly = true)
+    public SkillGapResponse analyzeSkillGapsAndRecommend(Long userId) {
+<span class="nc bnc" id="L42" title="All 2 branches missed.">        Long orgId = TenantContext.getOrganizationId() != null ? TenantContext.getOrganizationId() : 1L;</span>
+<span class="nc" id="L43">        List&lt;SkillMatrix&gt; skills = skillMatrixRepository.findByUserId(userId);</span>
+<span class="nc" id="L44">        List&lt;SkillGapItem&gt; items = skills.stream()</span>
+<span class="nc" id="L45">                .map(s -&gt; SkillGapItem.builder()</span>
+<span class="nc" id="L46">                        .skillName(s.getSkillName())</span>
+<span class="nc" id="L47">                        .category(s.getCategory())</span>
+<span class="nc" id="L48">                        .currentLevel(s.getCurrentLevel())</span>
+<span class="nc" id="L49">                        .requiredLevel(s.getRequiredLevel())</span>
+<span class="nc" id="L50">                        .gapScore(s.getGapScore())</span>
+<span class="nc" id="L51">                        .build())</span>
+<span class="nc" id="L52">                .toList();</span>
+
+<span class="nc" id="L54">        List&lt;Course&gt; published = courseRepository.findByOrganizationIdAndStatusAndDeletedFalse(orgId, CourseStatus.PUBLISHED);</span>
+<span class="nc" id="L55">        List&lt;CourseResponse&gt; recommended = published.stream()</span>
+<span class="nc" id="L56">                .limit(3)</span>
+<span class="nc" id="L57">                .map(mapper::toCourseResponse)</span>
+<span class="nc" id="L58">                .toList();</span>
+
+<span class="nc" id="L60">        List&lt;String&gt; certs = List.of(</span>
+                &quot;Enterprise Spring Boot 3 Architect Certification&quot;,
+                &quot;Cloud-Native Kubernetes &amp; Docker Practitioner&quot;,
+                &quot;Applied Generative AI Engineering&quot;
+        );
+
+<span class="nc" id="L66">        long totalGap = items.stream().mapToInt(SkillGapItem::getGapScore).sum();</span>
+<span class="nc" id="L67">        String summary = String.format(</span>
+                &quot;Analyzed %d tracked competencies with a total skill gap score of %d. Prioritize %d recommended courses to close high-impact gaps.&quot;,
+<span class="nc" id="L69">                items.size(), totalGap, recommended.size());</span>
+
+<span class="nc" id="L71">        return SkillGapResponse.builder()</span>
+<span class="nc" id="L72">                .userId(userId)</span>
+<span class="nc" id="L73">                .skills(items)</span>
+<span class="nc" id="L74">                .recommendedCourses(recommended)</span>
+<span class="nc" id="L75">                .recommendedCertifications(certs)</span>
+<span class="nc" id="L76">                .aiSummary(summary)</span>
+<span class="nc" id="L77">                .build();</span>
+    }
+
+    @Override
+    @SuppressWarnings(&quot;unchecked&quot;)
+    public AiChatResponse chat(Long userId, AiChatRequest request) {
+<span class="nc bnc" id="L83" title="All 4 branches missed.">        if (openAiApiKey != null &amp;&amp; !openAiApiKey.isBlank()) {</span>
+            try {
+<span class="nc" id="L85">                Map&lt;String, Object&gt; body = Map.of(</span>
+                        &quot;model&quot;, openAiModel,
+<span class="nc" id="L87">                        &quot;messages&quot;, List.of(</span>
+<span class="nc" id="L88">                                Map.of(&quot;role&quot;, &quot;system&quot;, &quot;content&quot;, &quot;You are an Enterprise LMS AI Learning Assistant. Provide concise, actionable learning guidance.&quot;),</span>
+<span class="nc" id="L89">                                Map.of(&quot;role&quot;, &quot;user&quot;, &quot;content&quot;, request.getMessage())</span>
+                        ),
+<span class="nc" id="L91">                        &quot;temperature&quot;, 0.4</span>
+                );
+
+<span class="nc" id="L94">                Map&lt;String, Object&gt; response = openAiWebClient.post()</span>
+<span class="nc" id="L95">                        .uri(&quot;/chat/completions&quot;)</span>
+<span class="nc" id="L96">                        .header(&quot;Authorization&quot;, &quot;Bearer &quot; + openAiApiKey)</span>
+<span class="nc" id="L97">                        .bodyValue(body)</span>
+<span class="nc" id="L98">                        .retrieve()</span>
+<span class="nc" id="L99">                        .bodyToMono(Map.class)</span>
+<span class="nc" id="L100">                        .block();</span>
+
+<span class="nc bnc" id="L102" title="All 6 branches missed.">                if (response != null &amp;&amp; response.get(&quot;choices&quot;) instanceof List&lt;?&gt; choices &amp;&amp; !choices.isEmpty()) {</span>
+<span class="nc" id="L103">                    Map&lt;String, Object&gt; first = (Map&lt;String, Object&gt;) choices.get(0);</span>
+<span class="nc" id="L104">                    Map&lt;String, Object&gt; msg = (Map&lt;String, Object&gt;) first.get(&quot;message&quot;);</span>
+<span class="nc" id="L105">                    return AiChatResponse.builder()</span>
+<span class="nc" id="L106">                            .reply(String.valueOf(msg.get(&quot;content&quot;)))</span>
+<span class="nc" id="L107">                            .modelUsed(openAiModel)</span>
+<span class="nc" id="L108">                            .suggestedActions(List.of(&quot;View Skill Gap Report&quot;, &quot;Explore Recommended Courses&quot;))</span>
+<span class="nc" id="L109">                            .build();</span>
+                }
+<span class="nc" id="L111">            } catch (Exception ex) {</span>
+<span class="nc" id="L112">                log.warn(&quot;OpenAI-compatible call failed, falling back to local engine: {}&quot;, ex.getMessage());</span>
+<span class="nc" id="L113">            }</span>
+        }
+
+<span class="nc" id="L116">        String lower = request.getMessage().toLowerCase();</span>
+<span class="nc bnc" id="L117" title="All 2 branches missed.">        String reply = lower.contains(&quot;cert&quot;)</span>
+<span class="nc" id="L118">                ? &quot;Complete all course modules and score at least 60% on the final assessment to automatically unlock your QR-verified PDF certificate.&quot;</span>
+<span class="nc bnc" id="L119" title="All 4 branches missed.">                : lower.contains(&quot;skill&quot;) || lower.contains(&quot;recommend&quot;)</span>
+<span class="nc" id="L120">                ? &quot;Based on your Skill Matrix, focusing on Docker &amp; Kubernetes and Generative AI &amp; LLMs will close your largest competency gaps.&quot;</span>
+<span class="nc" id="L121">                : &quot;I am your AI Learning Assistant. I can help you with course recommendations, skill gap analysis, live session schedules, and assessment preparation.&quot;;</span>
+
+<span class="nc" id="L123">        return AiChatResponse.builder()</span>
+<span class="nc" id="L124">                .reply(reply)</span>
+<span class="nc" id="L125">                .modelUsed(&quot;lms-local-advisor-v1&quot;)</span>
+<span class="nc" id="L126">                .suggestedActions(List.of(&quot;Run Skill Gap Analysis&quot;, &quot;Open Course Catalog&quot;, &quot;Check Upcoming Assessments&quot;))</span>
+<span class="nc" id="L127">                .build();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

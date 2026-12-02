@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CourseController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">AI-Powered Enterprise LMS</a> &gt; <a href="index.source.html" class="el_package">com.lms.enterprise.controller</a> &gt; <span class="el_source">CourseController.java</span></div><h1>CourseController.java</h1><pre class="source lang-java linenums">package com.lms.enterprise.controller;
+
+import com.lms.enterprise.dto.ApiResponse;
+import com.lms.enterprise.dto.CourseDtos.*;
+import com.lms.enterprise.dto.PagedResponse;
+import com.lms.enterprise.entity.enums.LmsEnums.ContentType;
+import com.lms.enterprise.entity.enums.LmsEnums.CourseLevel;
+import com.lms.enterprise.entity.enums.LmsEnums.CourseStatus;
+import com.lms.enterprise.security.UserPrincipal;
+import com.lms.enterprise.service.CourseService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.util.List;
+
+@RestController
+@RequestMapping(&quot;/api/v1/courses&quot;)
+<span class="fc" id="L28">@RequiredArgsConstructor</span>
+@Tag(name = &quot;Courses &amp; Content&quot;, description = &quot;Course catalog, enrollment, and content library&quot;)
+public class CourseController {
+
+    private final CourseService courseService;
+
+    @PostMapping
+    @PreAuthorize(&quot;hasAnyRole('SUPER_ADMIN', 'ORG_ADMIN', 'TRAINER')&quot;)
+    @Operation(summary = &quot;Create a new course&quot;)
+    public ResponseEntity&lt;ApiResponse&lt;CourseResponse&gt;&gt; create(@Valid @RequestBody CourseRequest request) {
+<span class="nc" id="L38">        return ResponseEntity.ok(ApiResponse.ok(courseService.createCourse(request), &quot;Course created&quot;));</span>
+    }
+
+    @PutMapping(&quot;/{id}&quot;)
+    @PreAuthorize(&quot;hasAnyRole('SUPER_ADMIN', 'ORG_ADMIN', 'TRAINER')&quot;)
+    @Operation(summary = &quot;Update an existing course&quot;)
+    public ResponseEntity&lt;ApiResponse&lt;CourseResponse&gt;&gt; update(@PathVariable Long id, @Valid @RequestBody CourseRequest request) {
+<span class="nc" id="L45">        return ResponseEntity.ok(ApiResponse.ok(courseService.updateCourse(id, request), &quot;Course updated&quot;));</span>
+    }
+
+    @GetMapping(&quot;/{id}&quot;)
+    @Operation(summary = &quot;Get course details by ID&quot;)
+    public ResponseEntity&lt;ApiResponse&lt;CourseResponse&gt;&gt; getById(@PathVariable Long id) {
+<span class="nc" id="L51">        return ResponseEntity.ok(ApiResponse.ok(courseService.getCourseById(id)));</span>
+    }
+
+    @GetMapping
+    @Operation(summary = &quot;Search, filter, and paginate courses&quot;)
+    public ResponseEntity&lt;ApiResponse&lt;PagedResponse&lt;CourseResponse&gt;&gt;&gt; search(
+            @RequestParam(required = false) CourseStatus status,
+            @RequestParam(required = false) CourseLevel level,
+            @RequestParam(required = false) String search,
+            @PageableDefault(size = 12) Pageable pageable) {
+<span class="nc" id="L61">        return ResponseEntity.ok(ApiResponse.ok(courseService.searchCourses(status, level, search, pageable)));</span>
+    }
+
+    @PatchMapping(&quot;/{id}/publish&quot;)
+    @PreAuthorize(&quot;hasAnyRole('SUPER_ADMIN', 'ORG_ADMIN', 'TRAINER')&quot;)
+    @Operation(summary = &quot;Publish course&quot;)
+    public ResponseEntity&lt;ApiResponse&lt;CourseResponse&gt;&gt; publish(@PathVariable Long id) {
+<span class="nc" id="L68">        return ResponseEntity.ok(ApiResponse.ok(courseService.changeStatus(id, CourseStatus.PUBLISHED), &quot;Course published&quot;));</span>
+    }
+
+    @PatchMapping(&quot;/{id}/archive&quot;)
+    @PreAuthorize(&quot;hasAnyRole('SUPER_ADMIN', 'ORG_ADMIN')&quot;)
+    @Operation(summary = &quot;Archive course&quot;)
+    public ResponseEntity&lt;ApiResponse&lt;CourseResponse&gt;&gt; archive(@PathVariable Long id) {
+<span class="nc" id="L75">        return ResponseEntity.ok(ApiResponse.ok(courseService.changeStatus(id, CourseStatus.ARCHIVED), &quot;Course archived&quot;));</span>
+    }
+
+    @PostMapping(&quot;/{courseId}/enroll&quot;)
+    @Operation(summary = &quot;Enroll current or specified learner into a course&quot;)
+    public ResponseEntity&lt;ApiResponse&lt;EnrollmentResponse&gt;&gt; enroll(
+            @PathVariable Long courseId,
+            @RequestParam(required = false) Long learnerId,
+            @RequestParam(required = false) Long batchId,
+            @AuthenticationPrincipal UserPrincipal principal) {
+<span class="nc bnc" id="L85" title="All 2 branches missed.">        Long targetLearner = learnerId != null ? learnerId : principal.getId();</span>
+<span class="nc" id="L86">        return ResponseEntity.ok(ApiResponse.ok(courseService.enrollLearner(courseId, targetLearner, batchId), &quot;Enrolled successfully&quot;));</span>
+    }
+
+    @GetMapping(&quot;/my-enrollments&quot;)
+    @Operation(summary = &quot;Get current learner's enrolled courses&quot;)
+    public ResponseEntity&lt;ApiResponse&lt;PagedResponse&lt;EnrollmentResponse&gt;&gt;&gt; myEnrollments(
+            @AuthenticationPrincipal UserPrincipal principal,
+            @PageableDefault(size = 20) Pageable pageable) {
+<span class="nc" id="L94">        return ResponseEntity.ok(ApiResponse.ok(courseService.getLearnerEnrollments(principal.getId(), pageable)));</span>
+    }
+
+    @PostMapping(value = &quot;/{courseId}/contents&quot;, consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PreAuthorize(&quot;hasAnyRole('SUPER_ADMIN', 'ORG_ADMIN', 'TRAINER')&quot;)
+    @Operation(summary = &quot;Upload video, PDF, PPT, document, SCORM, or external URL content&quot;)
+    public ResponseEntity&lt;ApiResponse&lt;ContentResponse&gt;&gt; uploadContent(
+            @PathVariable Long courseId,
+            @RequestParam String title,
+            @RequestParam(required = false) String description,
+            @RequestParam ContentType type,
+            @RequestParam(required = false) String externalUrl,
+            @RequestPart(required = false) MultipartFile file) {
+<span class="nc" id="L107">        return ResponseEntity.ok(ApiResponse.ok(</span>
+<span class="nc" id="L108">                courseService.uploadContent(courseId, title, description, type, externalUrl, file),</span>
+                &quot;Content uploaded&quot;));
+    }
+
+    @GetMapping(&quot;/{courseId}/contents&quot;)
+    @Operation(summary = &quot;List course learning contents&quot;)
+    public ResponseEntity&lt;ApiResponse&lt;List&lt;ContentResponse&gt;&gt;&gt; contents(@PathVariable Long courseId) {
+<span class="nc" id="L115">        return ResponseEntity.ok(ApiResponse.ok(courseService.getCourseContents(courseId)));</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

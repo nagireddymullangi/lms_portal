@@ -1,0 +1,219 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CourseServiceImpl.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">AI-Powered Enterprise LMS</a> &gt; <a href="index.source.html" class="el_package">com.lms.enterprise.service.impl</a> &gt; <span class="el_source">CourseServiceImpl.java</span></div><h1>CourseServiceImpl.java</h1><pre class="source lang-java linenums">package com.lms.enterprise.service.impl;
+
+import com.lms.enterprise.dto.CourseDtos.*;
+import com.lms.enterprise.dto.PagedResponse;
+import com.lms.enterprise.entity.*;
+import com.lms.enterprise.entity.enums.LmsEnums.*;
+import com.lms.enterprise.exception.BadRequestException;
+import com.lms.enterprise.exception.DuplicateResourceException;
+import com.lms.enterprise.exception.ResourceNotFoundException;
+import com.lms.enterprise.mapper.LmsMapper;
+import com.lms.enterprise.repository.*;
+import com.lms.enterprise.security.TenantContext;
+import com.lms.enterprise.service.CourseService;
+import com.lms.enterprise.service.NotificationService;
+import com.lms.enterprise.util.Auditable;
+import com.lms.enterprise.util.StorageService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.io.IOException;
+import java.util.List;
+
+@Service
+<span class="fc" id="L29">@RequiredArgsConstructor</span>
+public class CourseServiceImpl implements CourseService {
+
+    private final CourseRepository courseRepository;
+    private final CourseCategoryRepository categoryRepository;
+    private final CourseBatchRepository batchRepository;
+    private final CourseEnrollmentRepository enrollmentRepository;
+    private final CourseContentRepository contentRepository;
+    private final OrganizationRepository organizationRepository;
+    private final UserRepository userRepository;
+    private final StorageService storageService;
+    private final NotificationService notificationService;
+    private final LmsMapper mapper;
+
+    @Override
+    @Transactional
+    @CacheEvict(value = &quot;courses&quot;, allEntries = true)
+    @Auditable(action = &quot;CREATE_COURSE&quot;, module = &quot;COURSE&quot;)
+    public CourseResponse createCourse(CourseRequest request) {
+<span class="nc bnc" id="L48" title="All 2 branches missed.">        Long orgId = TenantContext.getOrganizationId() != null ? TenantContext.getOrganizationId() : 1L;</span>
+<span class="nc bnc" id="L49" title="All 2 branches missed.">        if (courseRepository.existsByOrganizationIdAndCourseCode(orgId, request.getCourseCode())) {</span>
+<span class="nc" id="L50">            throw new DuplicateResourceException(&quot;Course code already exists: &quot; + request.getCourseCode());</span>
+        }
+
+<span class="nc" id="L53">        Organization org = organizationRepository.findById(orgId)</span>
+<span class="nc" id="L54">                .orElseThrow(() -&gt; new ResourceNotFoundException(&quot;Organization not found&quot;));</span>
+<span class="nc bnc" id="L55" title="All 2 branches missed.">        CourseCategory category = request.getCategoryId() != null</span>
+<span class="nc" id="L56">                ? categoryRepository.findById(request.getCategoryId()).orElse(null) : null;</span>
+<span class="nc bnc" id="L57" title="All 2 branches missed.">        User trainer = request.getTrainerId() != null</span>
+<span class="nc" id="L58">                ? userRepository.findById(request.getTrainerId()).orElse(null) : null;</span>
+
+<span class="nc" id="L60">        Course course = Course.builder()</span>
+<span class="nc" id="L61">                .organization(org)</span>
+<span class="nc" id="L62">                .category(category)</span>
+<span class="nc" id="L63">                .trainer(trainer)</span>
+<span class="nc" id="L64">                .courseCode(request.getCourseCode())</span>
+<span class="nc" id="L65">                .courseName(request.getCourseName())</span>
+<span class="nc" id="L66">                .description(request.getDescription())</span>
+<span class="nc" id="L67">                .durationHours(request.getDurationHours())</span>
+<span class="nc" id="L68">                .level(request.getLevel())</span>
+<span class="nc" id="L69">                .language(request.getLanguage())</span>
+<span class="nc" id="L70">                .tags(request.getTags())</span>
+<span class="nc" id="L71">                .price(request.getPrice())</span>
+<span class="nc" id="L72">                .thumbnail(request.getThumbnail())</span>
+<span class="nc" id="L73">                .passPercentage(request.getPassPercentage())</span>
+<span class="nc" id="L74">                .status(CourseStatus.DRAFT)</span>
+<span class="nc" id="L75">                .build();</span>
+
+<span class="nc" id="L77">        return mapper.toCourseResponse(courseRepository.save(course));</span>
+    }
+
+    @Override
+    @Transactional
+    @CacheEvict(value = &quot;courses&quot;, allEntries = true)
+    @Auditable(action = &quot;UPDATE_COURSE&quot;, module = &quot;COURSE&quot;)
+    public CourseResponse updateCourse(Long id, CourseRequest request) {
+<span class="nc" id="L85">        Course course = courseRepository.findById(id)</span>
+<span class="nc bnc" id="L86" title="All 2 branches missed.">                .filter(c -&gt; !c.isDeleted())</span>
+<span class="nc" id="L87">                .orElseThrow(() -&gt; new ResourceNotFoundException(&quot;Course not found: &quot; + id));</span>
+
+<span class="nc" id="L89">        course.setCourseName(request.getCourseName());</span>
+<span class="nc" id="L90">        course.setDescription(request.getDescription());</span>
+<span class="nc" id="L91">        course.setDurationHours(request.getDurationHours());</span>
+<span class="nc" id="L92">        course.setLevel(request.getLevel());</span>
+<span class="nc" id="L93">        course.setLanguage(request.getLanguage());</span>
+<span class="nc" id="L94">        course.setTags(request.getTags());</span>
+<span class="nc" id="L95">        course.setPrice(request.getPrice());</span>
+<span class="nc" id="L96">        course.setThumbnail(request.getThumbnail());</span>
+<span class="nc" id="L97">        course.setPassPercentage(request.getPassPercentage());</span>
+
+<span class="nc" id="L99">        return mapper.toCourseResponse(courseRepository.save(course));</span>
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    @Cacheable(value = &quot;courses&quot;, key = &quot;#id&quot;)
+    public CourseResponse getCourseById(Long id) {
+<span class="nc" id="L106">        Course course = courseRepository.findById(id)</span>
+<span class="nc bnc" id="L107" title="All 2 branches missed.">                .filter(c -&gt; !c.isDeleted())</span>
+<span class="nc" id="L108">                .orElseThrow(() -&gt; new ResourceNotFoundException(&quot;Course not found: &quot; + id));</span>
+<span class="nc" id="L109">        return mapper.toCourseResponse(course);</span>
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public PagedResponse&lt;CourseResponse&gt; searchCourses(CourseStatus status, CourseLevel level, String search, Pageable pageable) {
+<span class="nc" id="L115">        Long orgId = TenantContext.getOrganizationId();</span>
+<span class="nc" id="L116">        return PagedResponse.from(courseRepository.searchCourses(orgId, status, level, search, pageable)</span>
+<span class="nc" id="L117">                .map(mapper::toCourseResponse));</span>
+    }
+
+    @Override
+    @Transactional
+    @CacheEvict(value = &quot;courses&quot;, allEntries = true)
+    @Auditable(action = &quot;CHANGE_COURSE_STATUS&quot;, module = &quot;COURSE&quot;)
+    public CourseResponse changeStatus(Long id, CourseStatus status) {
+<span class="nc" id="L125">        Course course = courseRepository.findById(id)</span>
+<span class="nc" id="L126">                .orElseThrow(() -&gt; new ResourceNotFoundException(&quot;Course not found: &quot; + id));</span>
+<span class="nc" id="L127">        course.setStatus(status);</span>
+<span class="nc" id="L128">        return mapper.toCourseResponse(courseRepository.save(course));</span>
+    }
+
+    @Override
+    @Transactional
+    @Auditable(action = &quot;ENROLL_COURSE&quot;, module = &quot;COURSE&quot;)
+    public EnrollmentResponse enrollLearner(Long courseId, Long learnerId, Long batchId) {
+<span class="nc bnc" id="L135" title="All 2 branches missed.">        if (enrollmentRepository.findByCourseIdAndLearnerId(courseId, learnerId).isPresent()) {</span>
+<span class="nc" id="L136">            throw new DuplicateResourceException(&quot;Learner is already enrolled in this course&quot;);</span>
+        }
+<span class="nc" id="L138">        Course course = courseRepository.findById(courseId)</span>
+<span class="nc" id="L139">                .orElseThrow(() -&gt; new ResourceNotFoundException(&quot;Course not found: &quot; + courseId));</span>
+<span class="nc" id="L140">        User learner = userRepository.findById(learnerId)</span>
+<span class="nc" id="L141">                .orElseThrow(() -&gt; new ResourceNotFoundException(&quot;Learner not found: &quot; + learnerId));</span>
+<span class="nc bnc" id="L142" title="All 2 branches missed.">        CourseBatch batch = batchId != null ? batchRepository.findById(batchId).orElse(null) : null;</span>
+
+<span class="nc" id="L144">        CourseEnrollment enrollment = CourseEnrollment.builder()</span>
+<span class="nc" id="L145">                .organization(course.getOrganization())</span>
+<span class="nc" id="L146">                .course(course)</span>
+<span class="nc" id="L147">                .batch(batch)</span>
+<span class="nc" id="L148">                .learner(learner)</span>
+<span class="nc" id="L149">                .status(EnrollmentStatus.ENROLLED)</span>
+<span class="nc" id="L150">                .build();</span>
+
+<span class="nc" id="L152">        enrollment = enrollmentRepository.save(enrollment);</span>
+<span class="nc" id="L153">        notificationService.sendNotification(</span>
+<span class="nc" id="L154">                learner.getId(),</span>
+<span class="nc" id="L155">                &quot;Enrolled in &quot; + course.getCourseName(),</span>
+<span class="nc" id="L156">                &quot;You have been successfully enrolled in &quot; + course.getCourseCode(),</span>
+                NotificationChannel.IN_APP,
+                NotificationEventType.ENROLLMENT);
+
+<span class="nc" id="L160">        return mapper.toEnrollmentResponse(enrollment);</span>
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public PagedResponse&lt;EnrollmentResponse&gt; getLearnerEnrollments(Long learnerId, Pageable pageable) {
+<span class="nc" id="L166">        return PagedResponse.from(enrollmentRepository.findByLearnerId(learnerId, pageable)</span>
+<span class="nc" id="L167">                .map(mapper::toEnrollmentResponse));</span>
+    }
+
+    @Override
+    @Transactional
+    @Auditable(action = &quot;UPLOAD_CONTENT&quot;, module = &quot;CONTENT&quot;)
+    public ContentResponse uploadContent(Long courseId, String title, String description,
+                                         ContentType type, String externalUrl, MultipartFile file) {
+<span class="nc" id="L175">        Course course = courseRepository.findById(courseId)</span>
+<span class="nc" id="L176">                .orElseThrow(() -&gt; new ResourceNotFoundException(&quot;Course not found: &quot; + courseId));</span>
+
+<span class="nc" id="L178">        StorageProvider provider = StorageProvider.EXTERNAL_URL;</span>
+<span class="nc" id="L179">        String fileUrl = externalUrl;</span>
+<span class="nc" id="L180">        long size = 0L;</span>
+
+<span class="nc bnc" id="L182" title="All 4 branches missed.">        if (file != null &amp;&amp; !file.isEmpty()) {</span>
+            try {
+<span class="nc" id="L184">                StorageService.StorageResult res = storageService.store(file, &quot;course-&quot; + courseId);</span>
+<span class="nc" id="L185">                provider = res.provider();</span>
+<span class="nc" id="L186">                fileUrl = res.url();</span>
+<span class="nc" id="L187">                size = res.sizeBytes();</span>
+<span class="nc" id="L188">            } catch (IOException e) {</span>
+<span class="nc" id="L189">                throw new BadRequestException(&quot;Failed to store uploaded file: &quot; + e.getMessage());</span>
+<span class="nc" id="L190">            }</span>
+<span class="nc bnc" id="L191" title="All 4 branches missed.">        } else if (externalUrl == null || externalUrl.isBlank()) {</span>
+<span class="nc" id="L192">            throw new BadRequestException(&quot;Either a file or an external URL must be provided&quot;);</span>
+        }
+
+<span class="nc" id="L195">        CourseContent content = CourseContent.builder()</span>
+<span class="nc" id="L196">                .organization(course.getOrganization())</span>
+<span class="nc" id="L197">                .course(course)</span>
+<span class="nc" id="L198">                .title(title)</span>
+<span class="nc" id="L199">                .description(description)</span>
+<span class="nc" id="L200">                .contentType(type)</span>
+<span class="nc" id="L201">                .storageProvider(provider)</span>
+<span class="nc" id="L202">                .fileUrl(fileUrl)</span>
+<span class="nc" id="L203">                .fileSizeBytes(size)</span>
+<span class="nc" id="L204">                .approvalStatus(ApprovalStatus.APPROVED)</span>
+<span class="nc" id="L205">                .build();</span>
+
+<span class="nc" id="L207">        return mapper.toContentResponse(contentRepository.save(content));</span>
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List&lt;ContentResponse&gt; getCourseContents(Long courseId) {
+<span class="nc" id="L213">        return contentRepository.findByCourseIdAndDeletedFalseOrderBySequenceOrderAsc(courseId)</span>
+<span class="nc" id="L214">                .stream()</span>
+<span class="nc" id="L215">                .map(mapper::toContentResponse)</span>
+<span class="nc" id="L216">                .toList();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>
