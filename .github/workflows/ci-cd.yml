@@ -2,9 +2,9 @@ name: Enterprise LMS CI/CD
 
 on:
   push:
-    branches: [ main, develop ]
+    branches: [main, develop]
   pull_request:
-    branches: [ main ]
+    branches: [main]
 
 jobs:
   backend-build-test:
@@ -34,8 +34,8 @@ jobs:
       - name: Install & Test Frontend
         working-directory: frontend
         run: |
-          npm ci
-          CI=true npm test -- --watchAll=false --coverage
+          npm install
+          npm test -- --watchAll=false 
           npm run build
 
   docker-build-and-deploy:
