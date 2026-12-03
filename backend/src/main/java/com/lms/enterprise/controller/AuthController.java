@@ -2,12 +2,15 @@ package com.lms.enterprise.controller;
 
 import com.lms.enterprise.dto.ApiResponse;
 import com.lms.enterprise.dto.AuthDtos.*;
+import com.lms.enterprise.exception.UnauthorizedException;
+import com.lms.enterprise.security.UserPrincipal;
 import com.lms.enterprise.service.AuthService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -48,5 +51,17 @@ public class AuthController {
     public ResponseEntity<ApiResponse<Void>> resetPassword(@Valid @RequestBody ResetPasswordRequest request) {
         authService.resetPassword(request);
         return ResponseEntity.ok(ApiResponse.ok(null, "Password reset successful"));
+    }
+
+    @PostMapping("/change-password")
+    @Operation(summary = "Change password for currently authenticated user")
+    public ResponseEntity<ApiResponse<Void>> changePassword(
+            @AuthenticationPrincipal UserPrincipal principal,
+            @Valid @RequestBody ChangePasswordRequest request) {
+        if (principal == null) {
+            throw new UnauthorizedException("Authentication required");
+        }
+        authService.changePassword(principal.getId(), request);
+        return ResponseEntity.ok(ApiResponse.ok(null, "Password changed successfully"));
     }
 }

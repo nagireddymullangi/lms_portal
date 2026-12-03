@@ -62,12 +62,17 @@ public class AuthServiceImpl implements AuthService {
         String accessToken = jwtTokenProvider.generateAccessToken(principal);
         RefreshToken refreshToken = createRefreshToken(user);
 
+        Organization org = organizationRepository.findById(principal.getOrganizationId()).orElse(null);
+
         return AuthResponse.builder()
                 .accessToken(accessToken)
                 .refreshToken(refreshToken.getToken())
                 .tokenType("Bearer")
                 .userId(principal.getId())
                 .organizationId(principal.getOrganizationId())
+                .organizationName(org != null ? org.getName() : "Enterprise LMS")
+                .businessVertical(org != null && org.getBusinessVertical() != null ? org.getBusinessVertical().name() : "IT_COMPANIES")
+                .learnerLabel(org != null ? org.resolveLearnerLabel() : "Employee")
                 .email(principal.getEmail())
                 .fullName(principal.getFullName())
                 .roles(principal.getRoleNames())
@@ -119,6 +124,9 @@ public class AuthServiceImpl implements AuthService {
                 .tokenType("Bearer")
                 .userId(user.getId())
                 .organizationId(org.getId())
+                .organizationName(org.getName())
+                .businessVertical(org.getBusinessVertical() != null ? org.getBusinessVertical().name() : "IT_COMPANIES")
+                .learnerLabel(org.resolveLearnerLabel())
                 .email(user.getEmail())
                 .fullName(principal.getFullName())
                 .roles(principal.getRoleNames())
@@ -138,6 +146,7 @@ public class AuthServiceImpl implements AuthService {
         }
 
         UserPrincipal principal = new UserPrincipal(token.getUser());
+        Organization org = token.getUser().getOrganization();
         String newAccessToken = jwtTokenProvider.generateAccessToken(principal);
 
         return AuthResponse.builder()
@@ -146,6 +155,9 @@ public class AuthServiceImpl implements AuthService {
                 .tokenType("Bearer")
                 .userId(principal.getId())
                 .organizationId(principal.getOrganizationId())
+                .organizationName(org != null ? org.getName() : "Enterprise LMS")
+                .businessVertical(org != null && org.getBusinessVertical() != null ? org.getBusinessVertical().name() : "IT_COMPANIES")
+                .learnerLabel(org != null ? org.resolveLearnerLabel() : "Employee")
                 .email(principal.getEmail())
                 .fullName(principal.getFullName())
                 .roles(principal.getRoleNames())
@@ -175,6 +187,20 @@ public class AuthServiceImpl implements AuthService {
         user.setPasswordHash(passwordEncoder.encode(request.getNewPassword()));
         user.setResetToken(null);
         user.setResetTokenExpiry(null);
+        userRepository.save(user);
+    }
+
+    @Override
+    @Transactional
+    @Auditable(action = "CHANGE_PASSWORD", module = "AUTH")
+    public void changePassword(Long userId, ChangePasswordRequest request) {
+        User user = userRepository.findById(userId)
+                .filter(u -> !u.isDeleted())
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+        if (!passwordEncoder.matches(request.getCurrentPassword(), user.getPasswordHash())) {
+            throw new BadRequestException("Current password is incorrect");
+        }
+        user.setPasswordHash(passwordEncoder.encode(request.getNewPassword()));
         userRepository.save(user);
     }
 

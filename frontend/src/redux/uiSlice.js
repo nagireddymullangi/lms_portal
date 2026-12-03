@@ -3,7 +3,7 @@ import { createSlice } from '@reduxjs/toolkit';
 const uiSlice = createSlice({
   name: 'ui',
   initialState: {
-    themeMode: localStorage.getItem('lms_theme') || 'dark',
+    themeMode: localStorage.getItem('lms_theme') || 'light',
     sidebarOpen: true,
   },
   reducers: {

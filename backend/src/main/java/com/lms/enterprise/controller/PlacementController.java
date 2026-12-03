@@ -1,8 +1,7 @@
 package com.lms.enterprise.controller;
 
 import com.lms.enterprise.dto.ApiResponse;
-import com.lms.enterprise.dto.ModuleDtos.PlacementRequest;
-import com.lms.enterprise.dto.ModuleDtos.PlacementResponse;
+import com.lms.enterprise.dto.ModuleDtos.*;
 import com.lms.enterprise.dto.PagedResponse;
 import com.lms.enterprise.entity.Company;
 import com.lms.enterprise.entity.JobOpening;
@@ -34,10 +33,24 @@ public class PlacementController {
         return ResponseEntity.ok(ApiResponse.ok(placementService.listCompanies(pageable)));
     }
 
+    @PostMapping("/companies")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ORG_ADMIN', 'HR_MANAGER')")
+    @Operation(summary = "Create a partner company")
+    public ResponseEntity<ApiResponse<Company>> createCompany(@Valid @RequestBody CompanyRequest request) {
+        return ResponseEntity.ok(ApiResponse.ok(placementService.createCompany(request), "Company created"));
+    }
+
     @GetMapping("/jobs")
     @Operation(summary = "List open job requisitions")
     public ResponseEntity<ApiResponse<PagedResponse<JobOpening>>> jobs(@PageableDefault(size = 20) Pageable pageable) {
         return ResponseEntity.ok(ApiResponse.ok(placementService.listJobOpenings(pageable)));
+    }
+
+    @PostMapping("/jobs")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ORG_ADMIN', 'HR_MANAGER')")
+    @Operation(summary = "Post a new job opening")
+    public ResponseEntity<ApiResponse<JobOpening>> createJob(@Valid @RequestBody JobOpeningRequest request) {
+        return ResponseEntity.ok(ApiResponse.ok(placementService.createJobOpening(request), "Job opening posted"));
     }
 
     @GetMapping
@@ -71,5 +84,20 @@ public class PlacementController {
             @RequestParam PlacementStatus status,
             @RequestParam(required = false) String offeredCtc) {
         return ResponseEntity.ok(ApiResponse.ok(placementService.updatePlacementStatus(id, status, offeredCtc), "Placement updated"));
+    }
+
+    @GetMapping("/{id}/interviews")
+    @Operation(summary = "List interview rounds for a placement")
+    public ResponseEntity<ApiResponse<java.util.List<InterviewRoundResponse>>> interviews(@PathVariable Long id) {
+        return ResponseEntity.ok(ApiResponse.ok(placementService.getInterviewRounds(id)));
+    }
+
+    @PostMapping("/{id}/interviews")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ORG_ADMIN', 'HR_MANAGER')")
+    @Operation(summary = "Schedule an interview round for a candidate placement")
+    public ResponseEntity<ApiResponse<InterviewRoundResponse>> addInterview(
+            @PathVariable Long id,
+            @Valid @RequestBody InterviewRoundRequest request) {
+        return ResponseEntity.ok(ApiResponse.ok(placementService.addInterviewRound(id, request), "Interview scheduled"));
     }
 }

@@ -21,6 +21,8 @@ public final class ModuleDtos {
         @NotBlank private String tenantCode;
         @NotBlank private String name;
         private OrgType orgType = OrgType.ENTERPRISE;
+        private BusinessVertical businessVertical = BusinessVertical.IT_COMPANIES;
+        private String learnerLabel;
         private SubscriptionPlan subscriptionPlan = SubscriptionPlan.ENTERPRISE;
         @NotBlank @Email private String contactEmail;
         private String contactPhone;
@@ -168,5 +170,47 @@ public final class ModuleDtos {
         private String offeredCtc;
         private LocalDate offerDate;
         private LocalDate joiningDate;
+    }
+
+    @Data
+    public static class CompanyRequest {
+        @NotBlank private String name;
+        private String industry;
+        private String location;
+        private String contactEmail;
+        private String website;
+    }
+
+    @Data
+    public static class JobOpeningRequest {
+        @NotNull private Long companyId;
+        @NotBlank private String title;
+        private String description;
+        private String requiredSkills;
+        private String location;
+        private String salaryPackage;
+        private Integer positionsCount = 1;
+    }
+
+    @Data
+    public static class InterviewRoundRequest {
+        @NotNull private Integer roundNumber;
+        @NotBlank private String roundName;
+        @NotNull private LocalDateTime scheduledAt;
+        private String interviewerName;
+        private String feedback;
+        private InterviewResult result = InterviewResult.PENDING;
+    }
+
+    @Data
+    @Builder
+    public static class InterviewRoundResponse {
+        private Long id;
+        private Integer roundNumber;
+        private String roundName;
+        private LocalDateTime scheduledAt;
+        private String interviewerName;
+        private String feedback;
+        private InterviewResult result;
     }
 }

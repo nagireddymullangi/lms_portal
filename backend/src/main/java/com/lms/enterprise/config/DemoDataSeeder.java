@@ -12,6 +12,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Set;
 
@@ -26,10 +27,15 @@ public class DemoDataSeeder implements CommandLineRunner {
     private final UserRepository userRepository;
     private final CourseCategoryRepository categoryRepository;
     private final CourseRepository courseRepository;
+    private final CourseContentRepository contentRepository;
     private final CourseEnrollmentRepository enrollmentRepository;
+    private final AssessmentRepository assessmentRepository;
+    private final LiveSessionRepository liveSessionRepository;
+    private final NotificationRepository notificationRepository;
     private final SkillMatrixRepository skillMatrixRepository;
     private final CompanyRepository companyRepository;
     private final JobOpeningRepository jobOpeningRepository;
+    private final CandidatePlacementRepository placementRepository;
     private final PasswordEncoder passwordEncoder;
 
     @Override
@@ -56,7 +62,7 @@ public class DemoDataSeeder implements CommandLineRunner {
 
         String pwd = passwordEncoder.encode("Admin@123");
 
-        userRepository.save(User.builder()
+        User admin = userRepository.save(User.builder()
                 .organization(org).employeeCode("EMP-0001").firstName("Elena").lastName("Vance")
                 .email("superadmin@lms.com").passwordHash(pwd).department("Platform").designation("Chief Architect")
                 .roles(Set.of(superAdminRole)).build());
@@ -109,9 +115,77 @@ public class DemoDataSeeder implements CommandLineRunner {
         Company comp = companyRepository.save(Company.builder()
                 .organization(org).name("CloudScale Technologies").industry("Cloud Infrastructure")
                 .location("San Francisco, CA").contactEmail("talent@cloudscale.example.com").build());
-        jobOpeningRepository.save(JobOpening.builder()
+        JobOpening job = jobOpeningRepository.save(JobOpening.builder()
                 .organization(org).company(comp).title("Senior Java Spring Boot Engineer")
                 .requiredSkills("Java 17,Spring Boot,Docker").location("Remote").salaryPackage("$150,000").positionsCount(5).build());
+
+        contentRepository.saveAll(List.of(
+                CourseContent.builder().organization(org).course(c1).title("1. Spring Boot 3 Architecture & Auto-Configuration")
+                        .description("Deep dive into Spring Boot 3 starters, actuator, and production profiles.")
+                        .contentType(ContentType.URL).storageProvider(StorageProvider.EXTERNAL_URL)
+                        .fileUrl("https://spring.io/guides").durationMinutes(25).sequenceOrder(1)
+                        .approvalStatus(ApprovalStatus.APPROVED).build(),
+                CourseContent.builder().organization(org).course(c1).title("2. Stateless JWT Security & RBAC")
+                        .description("Implementing Spring Security 6 filter chains and role-based access control.")
+                        .contentType(ContentType.URL).storageProvider(StorageProvider.EXTERNAL_URL)
+                        .fileUrl("https://spring.io/projects/spring-security").durationMinutes(35).sequenceOrder(2)
+                        .approvalStatus(ApprovalStatus.APPROVED).build(),
+                CourseContent.builder().organization(org).course(c2).title("1. Enterprise RAG Pipeline Design")
+                        .description("Connecting LLM assistants with organization context and vector retrieval.")
+                        .contentType(ContentType.URL).storageProvider(StorageProvider.EXTERNAL_URL)
+                        .fileUrl("https://platform.openai.com/docs").durationMinutes(30).sequenceOrder(1)
+                        .approvalStatus(ApprovalStatus.APPROVED).build()
+        ));
+
+        Assessment quiz = Assessment.builder()
+                .organization(org).course(c1).title("Spring Boot 3 Mastery Check")
+                .description("Validate your understanding of Spring Boot 3, JWT, and REST APIs.")
+                .assessmentType(AssessmentType.OBJECTIVE).durationMinutes(20)
+                .totalMarks(new BigDecimal("10.00")).passingMarks(new BigDecimal("5.00"))
+                .status(AssessmentStatus.PUBLISHED).dueDate(LocalDateTime.now().plusDays(5)).build();
+
+        Question q1 = Question.builder().assessment(quiz).questionType(QuestionType.MCQ)
+                .questionText("Which Spring Security annotation enables method-level @PreAuthorize checks?")
+                .marks(new BigDecimal("5.00")).sequenceOrder(1).build();
+        q1.getAnswers().addAll(List.of(
+                Answer.builder().question(q1).answerText("@EnableMethodSecurity").correct(true).build(),
+                Answer.builder().question(q1).answerText("@EnableWebMvc").correct(false).build(),
+                Answer.builder().question(q1).answerText("@RestControllerAdvice").correct(false).build()
+        ));
+
+        Question q2 = Question.builder().assessment(quiz).questionType(QuestionType.MCQ)
+                .questionText("Which session creation policy is recommended for stateless JWT REST APIs?")
+                .marks(new BigDecimal("5.00")).sequenceOrder(2).build();
+        q2.getAnswers().addAll(List.of(
+                Answer.builder().question(q2).answerText("SessionCreationPolicy.STATELESS").correct(true).build(),
+                Answer.builder().question(q2).answerText("SessionCreationPolicy.ALWAYS").correct(false).build(),
+                Answer.builder().question(q2).answerText("SessionCreationPolicy.IF_REQUIRED").correct(false).build()
+        ));
+        quiz.getQuestions().addAll(List.of(q1, q2));
+        assessmentRepository.save(quiz);
+
+        liveSessionRepository.save(LiveSession.builder()
+                .organization(org).course(c1).trainer(trainer)
+                .title("Live Architecture Q&A: Microservices & Cloud")
+                .description("Interactive instructor-led session covering Spring Boot 3 deployment & observability.")
+                .platform(SessionPlatform.ZOOM).meetingLink("https://zoom.us/j/987654321")
+                .startDate(LocalDateTime.now().plusDays(1)).endDate(LocalDateTime.now().plusDays(1).plusHours(1))
+                .status(SessionStatus.SCHEDULED).build());
+
+        placementRepository.save(CandidatePlacement.builder()
+                .organization(org).candidate(learner).jobOpening(job)
+                .placementStatus(PlacementStatus.SHORTLISTED).remarks("Strong Spring Boot & Java 17 portfolio").build());
+
+        notificationRepository.saveAll(List.of(
+                Notification.builder().organization(org).user(learner)
+                        .title("Welcome to Enterprise LMS")
+                        .message("You are enrolled in Enterprise Spring Boot 3 & Microservices. Continue your lessons!")
+                        .channel(NotificationChannel.IN_APP).eventType(NotificationEventType.ENROLLMENT).build(),
+                Notification.builder().organization(org).user(admin)
+                        .title("System Ready")
+                        .message("Enterprise LMS multi-tenant workspace initialized with demo catalog & analytics.")
+                        .channel(NotificationChannel.IN_APP).eventType(NotificationEventType.SYSTEM).build()
+        ));
 
         log.info("DemoDataSeeder initialized local H2 database with sample LMS records.");
     }

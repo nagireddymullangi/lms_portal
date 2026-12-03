@@ -8,4 +8,5 @@ public interface AuthService {
     AuthResponse refreshToken(RefreshTokenRequest request);
     void forgotPassword(ForgotPasswordRequest request);
     void resetPassword(ResetPasswordRequest request);
+    void changePassword(Long userId, ChangePasswordRequest request);
 }

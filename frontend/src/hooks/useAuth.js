@@ -1,4 +1,5 @@
 import { useSelector } from 'react-redux';
+import { getVerticalConfig } from '../utils/verticals';
 
 export function useAuth() {
   const { user, isAuthenticated } = useSelector((state) => state.auth);
@@ -10,6 +11,18 @@ export function useAuth() {
   };
 
   const primaryRole = roles[0] || 'LEARNER';
+  const verticalConfig = getVerticalConfig(user?.businessVertical);
+  const learnerLabel = user?.learnerLabel || verticalConfig.learnerLabel;
+  const learnerLabelPlural = verticalConfig.learnerLabelPlural;
 
-  return { user, isAuthenticated, roles, primaryRole, hasRole };
+  return {
+    user,
+    isAuthenticated,
+    roles,
+    primaryRole,
+    hasRole,
+    businessVertical: verticalConfig,
+    learnerLabel,
+    learnerLabelPlural,
+  };
 }

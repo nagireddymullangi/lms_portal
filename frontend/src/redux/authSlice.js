@@ -18,13 +18,35 @@ const authSlice = createSlice({
   },
   reducers: {
     setCredentials: (state, action) => {
-      const { accessToken, refreshToken, userId, organizationId, email, fullName, roles } = action.payload;
-      const user = { userId, organizationId, email, fullName, roles: Array.from(roles || []) };
+      const {
+        accessToken, refreshToken, userId, organizationId,
+        organizationName, businessVertical, learnerLabel, email, fullName, roles,
+      } = action.payload;
+      const user = {
+        userId,
+        organizationId,
+        organizationName: organizationName || 'Enterprise LMS',
+        businessVertical: businessVertical || 'IT_COMPANIES',
+        learnerLabel: learnerLabel || 'Employee',
+        email,
+        fullName,
+        roles: Array.from(roles || []),
+      };
       state.user = user;
       state.accessToken = accessToken;
       state.refreshToken = refreshToken;
       state.isAuthenticated = true;
       localStorage.setItem('lms_auth', JSON.stringify({ user, accessToken, refreshToken }));
+    },
+    updateTenantVertical: (state, action) => {
+      if (state.user) {
+        state.user.businessVertical = action.payload.businessVertical;
+        state.user.learnerLabel = action.payload.learnerLabel;
+        localStorage.setItem(
+          'lms_auth',
+          JSON.stringify({ user: state.user, accessToken: state.accessToken, refreshToken: state.refreshToken })
+        );
+      }
     },
     logout: (state) => {
       state.user = null;
@@ -36,5 +58,5 @@ const authSlice = createSlice({
   },
 });
 
-export const { setCredentials, logout } = authSlice.actions;
+export const { setCredentials, updateTenantVertical, logout } = authSlice.actions;
 export default authSlice.reducer;

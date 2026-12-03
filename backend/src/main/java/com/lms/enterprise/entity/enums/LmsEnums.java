@@ -5,6 +5,23 @@ public final class LmsEnums {
 
     public enum RoleName { SUPER_ADMIN, ORG_ADMIN, TRAINER, LEARNER, HR_MANAGER }
     public enum OrgType { ENTERPRISE, COLLEGE, INSTITUTE, HR_ORG }
+    public enum BusinessVertical {
+        IT_COMPANIES("Employee"),
+        COLLEGES_UNIVERSITIES("Student"),
+        TRAINING_INSTITUTES("Student / Trainee"),
+        CORPORATE_HR("Employee"),
+        RECRUITMENT_AGENCIES("Candidate");
+
+        private final String defaultLearnerLabel;
+
+        BusinessVertical(String defaultLearnerLabel) {
+            this.defaultLearnerLabel = defaultLearnerLabel;
+        }
+
+        public String getDefaultLearnerLabel() {
+            return defaultLearnerLabel;
+        }
+    }
     public enum SubscriptionPlan { FREE, STARTER, PRO, ENTERPRISE }
     public enum SubscriptionStatus { ACTIVE, TRIAL, SUSPENDED, EXPIRED }
     public enum RecordStatus { ACTIVE, INACTIVE }

@@ -23,6 +23,21 @@ public class Organization extends BaseEntity {
     private OrgType orgType = OrgType.ENTERPRISE;
 
     @Enumerated(EnumType.STRING)
+    @Column(name = "business_vertical")
+    @Builder.Default
+    private BusinessVertical businessVertical = BusinessVertical.IT_COMPANIES;
+
+    @Column(name = "learner_label", length = 60)
+    private String learnerLabel;
+
+    public String resolveLearnerLabel() {
+        if (learnerLabel != null && !learnerLabel.isBlank()) {
+            return learnerLabel;
+        }
+        return businessVertical != null ? businessVertical.getDefaultLearnerLabel() : "Learner";
+    }
+
+    @Enumerated(EnumType.STRING)
     @Column(name = "subscription_plan", nullable = false)
     @Builder.Default
     private SubscriptionPlan subscriptionPlan = SubscriptionPlan.ENTERPRISE;

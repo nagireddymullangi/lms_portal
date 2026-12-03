@@ -8,6 +8,7 @@ import com.lms.enterprise.entity.LiveSession;
 import com.lms.enterprise.entity.SessionAttendance;
 import com.lms.enterprise.entity.User;
 import com.lms.enterprise.exception.ResourceNotFoundException;
+import com.lms.enterprise.exception.UnauthorizedException;
 import com.lms.enterprise.repository.CourseRepository;
 import com.lms.enterprise.repository.LiveSessionRepository;
 import com.lms.enterprise.repository.SessionAttendanceRepository;
@@ -85,5 +86,23 @@ public class LiveSessionController {
                         .attended(true)
                         .build()));
         return ResponseEntity.ok(ApiResponse.ok(attendance, "Attendance recorded"));
+    }
+
+    @DeleteMapping("/{sessionId}")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ORG_ADMIN', 'TRAINER')")
+    @Operation(summary = "Cancel/delete a live session (enforces instructor-level ownership)")
+    public ResponseEntity<ApiResponse<Void>> deleteSession(
+            @PathVariable Long sessionId,
+            @AuthenticationPrincipal UserPrincipal principal) {
+        LiveSession session = sessionRepository.findById(sessionId)
+                .orElseThrow(() -> new ResourceNotFoundException("Session not found"));
+        boolean isAdmin = principal.getRoleNames().stream()
+                .anyMatch(r -> r.equals("SUPER_ADMIN") || r.equals("ORG_ADMIN"));
+        if (!isAdmin && !session.getTrainer().getId().equals(principal.getId())) {
+            throw new UnauthorizedException("Instructors can only manage their own live sessions");
+        }
+        session.setDeleted(true);
+        sessionRepository.save(session);
+        return ResponseEntity.ok(ApiResponse.ok(null, "Live session deleted"));
     }
 }

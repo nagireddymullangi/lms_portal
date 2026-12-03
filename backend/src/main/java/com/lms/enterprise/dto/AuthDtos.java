@@ -51,6 +51,12 @@ public final class AuthDtos {
     }
 
     @Data
+    public static class ChangePasswordRequest {
+        @NotBlank private String currentPassword;
+        @NotBlank @Size(min = 8) private String newPassword;
+    }
+
+    @Data
     @Builder
     public static class AuthResponse {
         private String accessToken;
@@ -58,6 +64,9 @@ public final class AuthDtos {
         private String tokenType;
         private Long userId;
         private Long organizationId;
+        private String organizationName;
+        private String businessVertical;
+        private String learnerLabel;
         private String email;
         private String fullName;
         private Set<String> roles;

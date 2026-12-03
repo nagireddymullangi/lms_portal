@@ -31,7 +31,7 @@ export default function DashboardLayout() {
   const dispatch = useDispatch();
   const queryClient = useQueryClient();
   const themeMode = useSelector((state) => state.ui.themeMode);
-  const { user, primaryRole, hasRole } = useAuth();
+  const { user, primaryRole, hasRole, businessVertical, learnerLabel } = useAuth();
 
   const { data: unreadCount = 0 } = useQuery({
     queryKey: ['unread-notifications-count'],
@@ -104,7 +104,16 @@ export default function DashboardLayout() {
       </List>
       <Divider />
       <Box sx={{ p: 2 }}>
-        <Chip label={primaryRole.replace('_', ' ')} size="small" color="primary" variant="outlined" sx={{ width: '100%' }} />
+        <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 0.75, fontWeight: 600 }}>
+          {user?.organizationName || 'Enterprise LMS'} • {businessVertical.name}
+        </Typography>
+        <Chip
+          label={`${primaryRole.replace('_', ' ')} (${learnerLabel})`}
+          size="small"
+          color="primary"
+          variant="outlined"
+          sx={{ width: '100%' }}
+        />
       </Box>
     </Box>
   );

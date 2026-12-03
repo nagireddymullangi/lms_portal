@@ -1,3 +1,4 @@
+com\lms\enterprise\repository\InterviewRoundRepository.class
 com\lms\enterprise\dto\ModuleDtos$PracticeQuizRequest.class
 com\lms\enterprise\dto\CourseDtos$ContentResponse$ContentResponseBuilder.class
 com\lms\enterprise\repository\SessionAttendanceRepository.class
@@ -5,6 +6,7 @@ com\lms\enterprise\entity\enums\LmsEnums$UserStatus.class
 com\lms\enterprise\dto\AuthDtos$RefreshTokenRequest.class
 com\lms\enterprise\entity\Assessment.class
 com\lms\enterprise\dto\AssessmentDtos$SubmissionResponse.class
+com\lms\enterprise\dto\ModuleDtos$InterviewRoundResponse.class
 com\lms\enterprise\service\CourseService.class
 com\lms\enterprise\repository\JobOpeningRepository.class
 com\lms\enterprise\service\impl\AiAssistantServiceImpl.class
@@ -25,6 +27,7 @@ com\lms\enterprise\dto\CourseDtos$EnrollmentResponse.class
 com\lms\enterprise\dto\UserDtos$UserRequest.class
 com\lms\enterprise\entity\Submission$SubmissionBuilder.class
 com\lms\enterprise\entity\Certificate.class
+com\lms\enterprise\dto\AuthDtos$ChangePasswordRequest.class
 com\lms\enterprise\entity\enums\LmsEnums.class
 com\lms\enterprise\security\OAuth2AuthenticationSuccessHandler.class
 com\lms\enterprise\service\impl\CourseServiceImpl.class
@@ -60,6 +63,7 @@ com\lms\enterprise\config\DemoDataSeeder.class
 com\lms\enterprise\security\CustomUserDetailsService.class
 com\lms\enterprise\repository\BranchRepository.class
 com\lms\enterprise\entity\CourseEnrollment$CourseEnrollmentBuilder.class
+com\lms\enterprise\dto\ModuleDtos$CompanyRequest.class
 com\lms\enterprise\entity\CourseContent.class
 com\lms\enterprise\entity\Branch.class
 com\lms\enterprise\entity\enums\LmsEnums$CertificateStatus.class
@@ -71,6 +75,7 @@ com\lms\enterprise\dto\AuthDtos$AuthResponse$AuthResponseBuilder.class
 com\lms\enterprise\entity\ContentCompletion$ContentCompletionBuilder.class
 com\lms\enterprise\entity\LiveSession$LiveSessionBuilder.class
 com\lms\enterprise\repository\AuditLogRepository.class
+com\lms\enterprise\dto\ModuleDtos$InterviewRoundResponse$InterviewRoundResponseBuilder.class
 com\lms\enterprise\entity\enums\LmsEnums$CourseLevel.class
 com\lms\enterprise\entity\Assessment$AssessmentBuilder.class
 com\lms\enterprise\entity\SessionAttendance$SessionAttendanceBuilder.class
@@ -97,6 +102,7 @@ com\lms\enterprise\service\impl\AuthServiceImpl.class
 com\lms\enterprise\exception\UnauthorizedException.class
 com\lms\enterprise\util\PdfCertificateGenerator.class
 com\lms\enterprise\entity\Question$QuestionBuilder.class
+com\lms\enterprise\entity\enums\LmsEnums$BusinessVertical.class
 com\lms\enterprise\entity\RefreshToken.class
 com\lms\enterprise\dto\AuthDtos$RegisterRequest.class
 com\lms\enterprise\entity\Organization.class
@@ -131,6 +137,7 @@ com\lms\enterprise\entity\enums\LmsEnums$PlacementStatus.class
 com\lms\enterprise\entity\enums\LmsEnums$SessionPlatform.class
 com\lms\enterprise\dto\ModuleDtos$StudyPlanResponse.class
 com\lms\enterprise\entity\AuditLog.class
+com\lms\enterprise\dto\ModuleDtos$InterviewRoundRequest.class
 com\lms\enterprise\entity\enums\LmsEnums$AssessmentType.class
 com\lms\enterprise\dto\AuthDtos$AuthResponse.class
 com\lms\enterprise\dto\AuthDtos.class
@@ -222,6 +229,7 @@ com\lms\enterprise\dto\AssessmentDtos$AnswerRequest.class
 com\lms\enterprise\entity\Notification$NotificationBuilder.class
 com\lms\enterprise\dto\ModuleDtos$LiveSessionRequest.class
 com\lms\enterprise\entity\Role$RoleBuilder.class
+com\lms\enterprise\dto\ModuleDtos$JobOpeningRequest.class
 com\lms\enterprise\repository\NotificationRepository.class
 com\lms\enterprise\controller\AiAssistantController.class
 com\lms\enterprise\dto\ModuleDtos$PlacementResponse$PlacementResponseBuilder.class

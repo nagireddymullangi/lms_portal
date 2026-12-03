@@ -21,22 +21,26 @@ const validationSchema = Yup.object({
 
 const LMS_FEATURES = [
   {
-    icon: <PlayCircleOutlineIcon sx={{ color: '#818CF8' }} />,
+    icon: <PlayCircleOutlineIcon sx={{ color: '#4F46E5' }} />,
+    bg: 'rgba(79, 70, 229, 0.10)',
     title: 'Interactive Course Player',
     desc: 'Stream lessons, track module progress, and unlock auto-issued certificates at 100% completion.',
   },
   {
-    icon: <AutoAwesomeIcon sx={{ color: '#34D399' }} />,
+    icon: <AutoAwesomeIcon sx={{ color: '#059669' }} />,
+    bg: 'rgba(5, 150, 105, 0.10)',
     title: 'AI Tutor & Skill Gap Engine',
     desc: 'Context-aware AI chatbot, personalized study roadmaps, and instant topic practice quizzes.',
   },
   {
-    icon: <VerifiedIcon sx={{ color: '#38BDF8' }} />,
+    icon: <VerifiedIcon sx={{ color: '#0284C7' }} />,
+    bg: 'rgba(2, 132, 199, 0.10)',
     title: 'Timed Assessments & QR Credentials',
     desc: 'Auto-graded objective tests, trainer evaluations, and publicly verifiable PDF certificates.',
   },
   {
-    icon: <InsightsIcon sx={{ color: '#F472B6' }} />,
+    icon: <InsightsIcon sx={{ color: '#DB2777' }} />,
+    bg: 'rgba(219, 39, 119, 0.10)',
     title: 'Live Sessions, Analytics & Placements',
     desc: 'Zoom/Teams classes, real-time completion reports, and end-to-end career placement tracking.',
   },
@@ -66,7 +70,7 @@ export default function LoginPage() {
 
   return (
     <Box
-      className="lms-aurora-dark"
+      className="lms-aurora-light"
       sx={{ minHeight: '100vh', display: 'flex', alignItems: 'center', py: { xs: 4, md: 6 } }}
     >
       <Container maxWidth="lg">
@@ -74,13 +78,13 @@ export default function LoginPage() {
           {/* Left Column: LMS Platform Overview */}
           <Grid item xs={12} md={7} className="lms-page-enter">
             <Chip
-              icon={<AutoAwesomeIcon sx={{ color: '#818CF8 !important' }} />}
+              icon={<AutoAwesomeIcon sx={{ color: '#4F46E5 !important' }} />}
               label="AI-Powered Enterprise Learning Management System"
               sx={{
                 mb: 2.5,
-                bgcolor: 'rgba(99, 102, 241, 0.14)',
-                color: '#C7D2FE',
-                border: '1px solid rgba(99, 102, 241, 0.35)',
+                bgcolor: 'rgba(79, 70, 229, 0.10)',
+                color: '#4338CA',
+                border: '1px solid rgba(79, 70, 229, 0.25)',
                 fontWeight: 600,
               }}
             />
@@ -88,7 +92,7 @@ export default function LoginPage() {
             <Typography
               variant="h3"
               sx={{
-                color: '#F8FAFC',
+                color: '#0F172A',
                 fontFamily: '"Plus Jakarta Sans", "Inter", sans-serif',
                 fontWeight: 800,
                 letterSpacing: '-0.03em',
@@ -102,7 +106,7 @@ export default function LoginPage() {
               </Box>
             </Typography>
 
-            <Typography variant="body1" sx={{ color: '#94A3B8', mb: 4, maxWidth: 560, lineHeight: 1.7 }}>
+            <Typography variant="body1" sx={{ color: '#475569', mb: 4, maxWidth: 560, lineHeight: 1.7 }}>
               A unified multi-tenant LMS built for enterprises, universities, and training institutes—combining
               structured courses, live instructor sessions, automated assessments, AI skill-gap coaching, and
               placement tracking in one workspace.
@@ -116,18 +120,21 @@ export default function LoginPage() {
                       p: 2,
                       height: '100%',
                       borderRadius: 3,
-                      bgcolor: 'rgba(15, 23, 42, 0.62)',
-                      border: '1px solid rgba(148, 163, 184, 0.14)',
+                      bgcolor: 'rgba(255, 255, 255, 0.82)',
+                      border: '1px solid rgba(99, 102, 241, 0.12)',
+                      boxShadow: '0 8px 24px -10px rgba(79, 70, 229, 0.10)',
                       backdropFilter: 'blur(12px)',
                     }}
                   >
                     <Stack direction="row" spacing={1.25} alignItems="center" sx={{ mb: 0.75 }}>
-                      {feat.icon}
-                      <Typography variant="subtitle2" sx={{ color: '#F1F5F9', fontWeight: 700 }}>
+                      <Box sx={{ p: 0.75, borderRadius: 2, bgcolor: feat.bg, display: 'flex' }}>
+                        {feat.icon}
+                      </Box>
+                      <Typography variant="subtitle2" sx={{ color: '#0F172A', fontWeight: 700 }}>
                         {feat.title}
                       </Typography>
                     </Stack>
-                    <Typography variant="caption" sx={{ color: '#94A3B8', display: 'block', lineHeight: 1.5 }}>
+                    <Typography variant="caption" sx={{ color: '#475569', display: 'block', lineHeight: 1.5 }}>
                       {feat.desc}
                     </Typography>
                   </Box>
@@ -135,15 +142,21 @@ export default function LoginPage() {
               ))}
             </Grid>
 
-            <Stack direction="row" spacing={2} flexWrap="wrap" alignItems="center" sx={{ color: '#94A3B8' }}>
-              <Typography variant="caption" sx={{ color: '#CBD5E1', fontWeight: 600 }}>
-                Role-Based Access • JWT Security • Real-Time Analytics
+            <Stack direction="row" spacing={1} flexWrap="wrap" gap={0.75} sx={{ mb: 2 }}>
+              {['IT Companies (Employee)', 'Colleges (Student)', 'Institutes (Trainee)', 'Corporate HR', 'Recruitment (Candidate)'].map((v) => (
+                <Chip key={v} label={v} size="small" variant="outlined" sx={{ bgcolor: 'rgba(255,255,255,0.6)' }} />
+              ))}
+            </Stack>
+
+            <Stack direction="row" spacing={2} flexWrap="wrap" alignItems="center">
+              <Typography variant="caption" sx={{ color: '#334155', fontWeight: 600 }}>
+                Strict Tenant Isolation • Instructor Ownership • Real-Time Analytics
               </Typography>
               <Link
                 component={RouterLink}
                 to="/verify"
                 variant="caption"
-                sx={{ color: '#818CF8', fontWeight: 600, textDecoration: 'none', '&:hover': { textDecoration: 'underline' } }}
+                sx={{ color: '#4F46E5', fontWeight: 700, textDecoration: 'none', '&:hover': { textDecoration: 'underline' } }}
               >
                 Verify a Certificate →
               </Link>
